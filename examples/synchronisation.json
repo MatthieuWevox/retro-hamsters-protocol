@@ -1,0 +1,89 @@
+{
+  "description": "Extraits illustratifs du point de vue de l’adaptateur, hors authentification",
+  "instanceId": "demo-01",
+  "channel": "rh:game:demo-01:events",
+  "steps": [
+    {
+      "operation": "subscribed"
+    },
+    {
+      "operation": "requestState"
+    },
+    {
+      "operation": "event",
+      "revision": 12,
+      "type": "playerReady",
+      "data": {
+        "seat": 1,
+        "ready": true
+      },
+      "expected": "buffer"
+    },
+    {
+      "operation": "event",
+      "revision": 13,
+      "type": "playerReady",
+      "data": {
+        "seat": 2,
+        "ready": true
+      },
+      "expected": "buffer"
+    },
+    {
+      "operation": "state",
+      "revision": 12,
+      "readyBySeat": {
+        "1": true,
+        "2": false
+      },
+      "expected": {
+        "discard": [
+          12
+        ],
+        "apply": [
+          13
+        ],
+        "revision": 13,
+        "readyBySeat": {
+          "1": true,
+          "2": true
+        }
+      }
+    },
+    {
+      "operation": "event",
+      "revision": 15,
+      "type": "playerReady",
+      "data": {
+        "seat": 2,
+        "ready": false
+      },
+      "expected": {
+        "missing": [
+          14
+        ],
+        "keepRevision": 13,
+        "requestState": true
+      }
+    },
+    {
+      "operation": "state",
+      "revision": 15,
+      "readyBySeat": {
+        "1": false,
+        "2": false
+      },
+      "expected": {
+        "discard": [
+          15
+        ],
+        "apply": [],
+        "revision": 15,
+        "readyBySeat": {
+          "1": false,
+          "2": false
+        }
+      }
+    }
+  ]
+}
