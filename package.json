@@ -1,0 +1,19 @@
+{
+  "name": "retro-hamsters-protocol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "generate": "node tools/generate.mjs",
+    "test": "node tools/generate.mjs --check && node --test",
+    "validate": "node tools/validate.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "json-schema-to-typescript": "^15.0.4",
+    "prettier": "^3.10.3"
+  }
+}
