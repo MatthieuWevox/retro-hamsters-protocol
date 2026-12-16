@@ -221,6 +221,8 @@ Les plafonds s’appliquent par adresse source et par minute. Les machines d’u
 | `heartbeat` | 2 400 |
 | Autres routes réunies | 2 400 |
 
+Les en-têtes HTTP `X-RateLimit-Limit`, `X-RateLimit-Remaining` et `X-RateLimit-Reset` indiquent le plafond, le nombre de demandes encore possibles et le délai en secondes avant remise à zéro. En cas de réponse 429 avec `Retry-After`, attendre le délai indiqué en secondes avant de retenter une demande dans le même groupe. Continuer les battements des sessions actives même si un autre groupe est saturé.
+
 Une session joueur peut envoyer un message social par seconde. Le service accueille jusqu’à 500 parties, 512 adaptateurs et 128 observateurs par partie. Ces plafonds protègent le réseau local. Ils ne constituent pas une mesure de capacité simultanée garantie.
 
 ## Compatibilité

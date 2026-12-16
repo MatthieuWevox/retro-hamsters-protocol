@@ -138,3 +138,23 @@ test('Zéros, bornes et identifiants de commande, variantes incompatibles et cha
   ])
     assert.throws(() => validate(model, value), Error)
 })
+
+test('projection fictive sur 40 colonnes et 24 lignes après déformation du terrain', async () => {
+  const { screen } = await import('../tools/screen.mjs')
+  const before = validate('State', await example('etat'))
+  const after = validate('GameEvent', await example('action')).data.state
+  const a = screen(before).split('\n'),
+    b = screen(after).split('\n')
+  for (const lines of [a, b]) {
+    assert.equal(lines.length, 24)
+    assert.ok(lines.every((row) => /^[ -~]{40}$/.test(row)))
+    assert.equal(lines.slice(4, 19).join('').split('@').length, 2)
+  }
+  assert.notDeepEqual(a.slice(4, 19), b.slice(4, 19))
+  assert.match(a[20], /R=3/)
+  assert.match(b[20], /R=2/)
+  // Les deux utilisateurs se projettent dans la même case sur un petit écran.
+  const second = before.players[1].hamsters[0]
+  second.x = before.players[0].hamsters[0].x + 1
+  assert.match(screen(before).split('\n').slice(4, 19).join(''), /@/)
+})

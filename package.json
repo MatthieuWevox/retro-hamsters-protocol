@@ -10,7 +10,8 @@
     "generate": "node tools/generate.mjs",
     "test": "node tools/generate.mjs --check && node --test",
     "validate": "node tools/validate.mjs",
-    "test:live": "node --test checks/live.mjs"
+    "test:live": "node --test checks/live.mjs",
+    "screen": "node tools/show-screen.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",

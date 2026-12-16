@@ -39,6 +39,11 @@ test('Échanges HTTP et Redis conformes aux modèles V1', { timeout: 30000 }, as
       signal: AbortSignal.timeout(4000),
     })
     assert.equal(response.status, expected, operationId + ' · statut HTTP')
+    assert.equal(
+      Number(response.headers.get('x-ratelimit-limit')),
+      op['x-requests-per-minute'],
+      operationId + ' · plafond annoncé',
+    )
     const name = model(op.responses[expected] ?? op.responses.default)
     const data = validate(name, await response.json())
     if (name === 'Admission') sessions.add(data)
