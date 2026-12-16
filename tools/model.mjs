@@ -23,7 +23,7 @@ const maybe = (type) => ({ anyOf: [type, { type: 'null' }] })
 const flag = { type: 'boolean' }
 const positive = integer(1)
 const clock = integer()
-const version = { type: 'integer', const: 1 }
+const version = { type: 'integer', const: 2 }
 const point = ref('Point')
 const seat = ref('Seat')
 const hamster = ref('HamsterNumber')
@@ -34,6 +34,16 @@ const actor = { seat, hamster }
 const location = { x: integer(0, 479), y: integer(0, 269) }
 const command = { commandId: text(1, 64, '^[a-zA-Z0-9._-]+$'), turnId: positive }
 const aim = { direction: choice('left', 'right'), angle: integer(-90, 90) }
+const power = integer(10, 100)
+const unlimited = { type: 'null' }
+const pistolStock = 10
+const explosive = {
+  damage: positive,
+  stock: unlimited,
+  minPower: power,
+  maxPower: power,
+  radius: positive,
+}
 const credentials = { token: ref('Token') }
 const admission = { ...base, gameId: ref('GameId') }
 const severity = choice('hit', 'splash', 'fall', 'void', 'suddenDeath')
@@ -106,17 +116,15 @@ export const definitions = {
     hp: integer(1, 100),
     maxSteps: integer(1, 8),
     climb: positive,
+    jumpHeight: integer(1, 90),
+    jumpDistance: integer(1, 160),
     fallDamage: positive,
     maxWind: integer(1, 100),
-    pistol: object({ damage: positive, stock: { type: 'null' } }),
-    rocket: object({
-      damage: positive,
-      stock: positive,
-      minPower: integer(10, 100),
-      maxPower: integer(10, 100),
-      radius: positive,
-      crater: positive,
-    }),
+    burrowChance: integer(0, 100),
+    defaultWeapon: choice('rocket'),
+    pistol: object({ damage: positive, stock: { type: 'integer', const: pistolStock } }),
+    rocket: object({ ...explosive, crater: positive }),
+    grenade: object({ ...explosive, bounces: integer(0, 10) }),
   }),
   Hamster: object({ number: hamster, ...location, hp: integer(0, 100) }),
   Player: object({
@@ -126,7 +134,7 @@ export const definitions = {
     ready: flag,
     connected: flag,
     hamsters: array(ref('Hamster'), 4),
-    inventory: object({ pistol: { type: 'null' }, rocket: integer() }),
+    inventory: object({ rocket: unlimited, grenade: unlimited, pistol: integer(0, pistolStock) }),
   }),
   Turn: object({
     id: positive,
@@ -175,7 +183,9 @@ export const definitions = {
     oneOf: [
       object({ ...command, kind: choice('move'), direction: aim.direction, steps: integer(1, 8) }),
       object({ ...command, kind: choice('pistol'), ...aim }),
-      object({ ...command, kind: choice('rocket'), ...aim, power: integer(10, 100) }),
+      object({ ...command, kind: choice('rocket'), ...aim, power }),
+      object({ ...command, kind: choice('grenade'), ...aim, power }),
+      object({ ...command, kind: choice('jump'), direction: aim.direction }),
       object({ ...command, kind: choice('pass') }),
     ],
   },
@@ -225,7 +235,7 @@ export const definitions = {
   Fall: object({ ...actor, from: point, to: maybe(point) }),
   ActionReport: object({
     ...actor,
-    kind: choice('move', 'pass', 'pistol', 'rocket'),
+    kind: choice('move', 'pass', 'pistol', 'rocket', 'grenade', 'jump'),
     from: point,
     impact: maybe(point),
     changedRows: array(integer(0, 269), 270),

@@ -3,8 +3,8 @@ import { randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Redis } from 'ioredis'
-import http from '../schemas/openapi.v1.json' with { type: 'json' }
-import { validate } from '../tools/validation.mjs'
+import http from '../schemas/openapi.v2.json' with { type: 'json' }
+import { decode, validate } from '../tools/validation.mjs'
 
 // Contrôle optionnel sur un service local de recette. Ne conserver ni trames ni secrets.
 const endpoint = new URL(process.env.API_URL ?? 'http://127.0.0.1:3100')
@@ -17,7 +17,7 @@ for (const [path, methods] of Object.entries(http.paths)) {
 }
 const model = (doc) => doc.content['application/json'].schema.$ref.split('/').at(-1)
 
-test('Échanges HTTP et Redis conformes aux modèles V1', { timeout: 30000 }, async (t) => {
+test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, async (t) => {
   const visited = new Set()
   let adapter, game
   const sessions = new Set()
@@ -96,27 +96,52 @@ test('Échanges HTTP et Redis conformes aux modèles V1', { timeout: 30000 }, as
   await send('resume', guest, request, 401)
   await send('me', player, { ready: true })
   await send('start', host)
-  const before = await send('state', viewer)
+  const initial = await send('state', viewer)
+  const stock = { rocket: null, grenade: null, pistol: 10 }
+  assert.equal(initial.rules.defaultWeapon, 'rocket')
+  assert.equal(initial.rules.burrowChance, Number(process.env.BURROW_CHANCE || 30))
+  assert.equal(initial.rules.jumpDistance, 16)
+  assert.equal(initial.rules.jumpHeight, 16)
+  for (const team of initial.players) assert.deepEqual(team.inventory, stock)
   await send('social', player, { kind: 'emote', emote: 'hello' })
-  const action = {
+
+  const reports = new Map()
+  async function play(session, input) {
+    const before = await send('state', viewer)
+    assert.equal(before.turn.seat, session.seat)
+    const turnId = before.turn.id
+    const action = { ...input, turnId, commandId: input.kind + '-' + turnId }
+    const ack = await send('actions', session, action)
+    assert.deepEqual(await send('actions', session, action), ack)
+    let after = await send('state', viewer)
+    for (let i = 0; i < 80 && after.phase === 'resolving'; i++) {
+      await delay(50)
+      after = await send('state', viewer)
+    }
+    assert.equal(after.phase, 'playing')
+    assert.equal(after.turn.id, turnId + (input.kind === 'jump' ? 0 : 1))
+    if (input.kind === 'jump') assert.equal(after.turn.deadline, before.turn.deadline)
+    if (input.kind === 'rocket') assert.notDeepEqual(after.terrain, before.terrain)
+    else assert.deepEqual(after.terrain, before.terrain)
+    const team = after.players.find((p) => p.seat === session.seat)
+    assert.deepEqual(team.inventory, { ...stock, pistol: input.kind === 'pistol' ? 9 : 10 })
+    reports.set(ack.revision, { kind: input.kind, terrain: after.terrain })
+    return team.hamsters[0]
+  }
+
+  const start = initial.players[0].hamsters[0]
+  const covered = decode(initial.terrain)
+    .slice(0, start.y)
+    .some((row) => row[start.x] === '#')
+  const direction = start.x < initial.terrain.width / 2 ? 'right' : 'left'
+  const fired = await play(host, {
     kind: 'rocket',
-    turnId: before.turn.id,
-    commandId: 'essai-1',
-    power: 60,
-    angle: -35,
-    direction: 'right',
-  }
-  const ack = await send('actions', host, action)
-  assert.deepEqual(await send('actions', host, action), ack)
-  let current
-  for (let i = 0; i < 60; i++) {
-    await delay(50)
-    current = await send('state', player)
-    if (current.phase === 'playing') break
-  }
-  assert.equal(current.turn.id, before.turn.id + 1)
-  assert.notDeepEqual(before.terrain, current.terrain)
-  assert.equal(current.players[0].inventory.rocket, before.players[0].inventory.rocket - 1)
+    power: covered ? 100 : 60,
+    angle: covered ? 90 : -35,
+    direction,
+  })
+  if (covered)
+    assert.equal(fired.hp, 100, 'Le terrier initial doit permettre une ouverture sans dégâts.')
   await send('leave', player)
   const paused = await send('state', viewer)
   assert.equal(paused.phase, 'paused')
@@ -128,21 +153,48 @@ test('Échanges HTTP et Redis conformes aux modèles V1', { timeout: 30000 }, as
     instanceId: offer.instanceId,
   })
   assert.equal(replacement.name, offer.name)
+  await play(replacement, { kind: 'grenade', power: 100, angle: 75, direction: 'right' })
+  const landed = await play(host, { kind: 'jump', direction })
+  assert.notEqual(landed.x, start.x)
+  if (covered) assert(landed.y < start.y, 'Le hamster doit remonter du terrier.')
+  await play(host, { kind: 'pistol', angle: 90, direction: 'left' })
   const end = await send('heartbeat', replacement)
-  for (let i = 0; i < 40 && messages.length < end.revision - host.revision + 2; i++) await delay(50)
+  for (let i = 0; i < 40 && messages.length < end.revision - host.revision + reports.size + 1; i++)
+    await delay(50)
   let latest = host.revision
   const seen = new Set()
+  const actions = []
   for (const [topic, payload] of messages) {
     assert(topic.startsWith(prefix))
     const stream = topic.slice(prefix.length)
     const event = validate(streams[stream], JSON.parse(payload))
     assert.equal(event.instanceId, host.instanceId)
     if (stream === 'events') assert.equal(event.revision, ++latest)
-    if (event.type === 'actionResolved') assert.deepEqual(event.data.state.terrain, current.terrain)
+    if (event.type === 'trajectory') {
+      const report = reports.get(event.revision)
+      assert(report, 'Effet sans action associée')
+      if (report.kind === 'jump') {
+        assert.equal(event.durationMs, 500)
+        assert.deepEqual(event.points.at(-1), { x: landed.x, y: landed.y })
+      }
+    }
+    if (event.type === 'actionResolved') {
+      const { action, state } = event.data
+      const report = reports.get(event.revision)
+      assert.equal(action.kind, report.kind)
+      if (covered && action.kind === 'rocket') assert.deepEqual(action.damage, [])
+      assert.deepEqual(state.terrain, report.terrain)
+      actions.push(action.kind)
+    }
     seen.add(stream)
   }
+  assert.deepEqual(
+    actions,
+    [...reports.values()].map(({ kind }) => kind),
+  )
   assert.equal(latest, end.revision)
   assert.deepEqual(seen, new Set(Object.keys(streams)))
   assert.deepEqual(visited, new Set(operations.keys()))
+  t.diagnostic('Départ ' + (covered ? 'en terrier' : 'en surface') + ' · ' + actions.join(', '))
   t.diagnostic(visited.size + ' routes, ' + messages.length + ' messages sur ' + seen.size + ' canaux.')
 })

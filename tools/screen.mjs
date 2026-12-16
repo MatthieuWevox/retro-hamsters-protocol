@@ -37,21 +37,22 @@ export function screen(state) {
     finished: result?.kind === 'winner' ? 'Victoire E' + result.seat : 'Egalite',
   }[phase]
   const actor = turn && !result ? '   Tour ' + turn.id + '   E' + turn.seat + '.' + turn.hamster : ''
+  const jump = phase === 'playing' ? '  SAUT < >' : ''
   const clock =
     turn && !result
-      ? Math.ceil(turn.remainingMs / 1000) + ' s   Vent ' + turn.wind + '   Pistolet illimite'
+      ? Math.ceil(turn.remainingMs / 1000) + 's  Vent ' + turn.wind + '  R/G illimites' + jump
       : ''
   const teams = players.map((team) => {
     const hp = team.hamsters.map((unit) => unit.number + '=' + unit.hp).join(' ')
     const info = terrain
-      ? 'PV ' + hp + '   R=' + team.inventory.rocket
+      ? 'PV ' + hp + '  P=' + team.inventory.pistol
       : team.ready
         ? 'Pret'
         : 'En attente'
-    return 'E' + team.seat + '  ' + info + (team.connected ? '' : '  -')
+    return 'E' + team.seat + ' ' + info + (team.connected ? '' : ' -')
   })
   return [
-    line('RETRO HAMSTERS   V1   @ actif   # sol'),
+    line('RETRO HAMSTERS   V2   @ actif   # sol'),
     line(status + actor),
     line(clock),
     border,

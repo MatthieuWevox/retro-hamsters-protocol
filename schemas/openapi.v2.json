@@ -2,12 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Retro Hamsters",
-    "version": "1.0.0",
-    "description": "Transport HTTP de la V1. Les horloges sont exprimées en millisecondes."
+    "version": "2.0.0",
+    "description": "Transport HTTP de la V2. Les horloges sont exprimées en millisecondes."
   },
   "servers": [
     {
-      "url": "/api/v1"
+      "url": "/api/v2"
     }
   ],
   "components": {
@@ -36,7 +36,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Empty"
+                "$ref": "./protocol.v2.json#/definitions/Empty"
               }
             }
           }
@@ -49,7 +49,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Adapter"
+                  "$ref": "./protocol.v2.json#/definitions/Adapter"
                 }
               }
             }
@@ -59,7 +59,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -81,7 +81,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Create"
+                "$ref": "./protocol.v2.json#/definitions/Create"
               }
             }
           }
@@ -94,7 +94,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                  "$ref": "./protocol.v2.json#/definitions/Admission"
                 }
               }
             }
@@ -104,7 +104,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -127,7 +127,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -136,7 +136,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Join"
+                "$ref": "./protocol.v2.json#/definitions/Join"
               }
             }
           }
@@ -149,7 +149,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                  "$ref": "./protocol.v2.json#/definitions/Admission"
                 }
               }
             }
@@ -159,7 +159,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Offer"
+                  "$ref": "./protocol.v2.json#/definitions/Offer"
                 }
               }
             }
@@ -169,7 +169,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -192,7 +192,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -201,7 +201,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Spectate"
+                "$ref": "./protocol.v2.json#/definitions/Spectate"
               }
             }
           }
@@ -214,7 +214,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                  "$ref": "./protocol.v2.json#/definitions/Admission"
                 }
               }
             }
@@ -224,7 +224,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -247,7 +247,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -256,7 +256,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/EditSettings"
+                "$ref": "./protocol.v2.json#/definitions/EditSettings"
               }
             }
           }
@@ -269,7 +269,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                  "$ref": "./protocol.v2.json#/definitions/Ack"
                 }
               }
             }
@@ -279,7 +279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -302,7 +302,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -311,7 +311,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/EditPlayer"
+                "$ref": "./protocol.v2.json#/definitions/EditPlayer"
               }
             }
           }
@@ -324,7 +324,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                  "$ref": "./protocol.v2.json#/definitions/Ack"
                 }
               }
             }
@@ -334,7 +334,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -357,7 +357,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -369,7 +369,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/PrivateCode"
+                  "$ref": "./protocol.v2.json#/definitions/PrivateCode"
                 }
               }
             }
@@ -379,7 +379,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -402,7 +402,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -411,7 +411,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Empty"
+                "$ref": "./protocol.v2.json#/definitions/Empty"
               }
             }
           }
@@ -424,7 +424,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                  "$ref": "./protocol.v2.json#/definitions/Ack"
                 }
               }
             }
@@ -434,7 +434,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -457,7 +457,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -466,7 +466,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Action"
+                "$ref": "./protocol.v2.json#/definitions/Action"
               }
             }
           }
@@ -479,7 +479,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/ActionAck"
+                  "$ref": "./protocol.v2.json#/definitions/ActionAck"
                 }
               }
             }
@@ -489,7 +489,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -512,7 +512,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -521,7 +521,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Social"
+                "$ref": "./protocol.v2.json#/definitions/Social"
               }
             }
           }
@@ -534,7 +534,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                  "$ref": "./protocol.v2.json#/definitions/Ack"
                 }
               }
             }
@@ -544,7 +544,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -567,7 +567,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -576,7 +576,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Empty"
+                "$ref": "./protocol.v2.json#/definitions/Empty"
               }
             }
           }
@@ -589,7 +589,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                  "$ref": "./protocol.v2.json#/definitions/Ack"
                 }
               }
             }
@@ -599,7 +599,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -623,7 +623,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -632,7 +632,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Resume"
+                "$ref": "./protocol.v2.json#/definitions/Resume"
               }
             }
           }
@@ -645,7 +645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                  "$ref": "./protocol.v2.json#/definitions/Admission"
                 }
               }
             }
@@ -655,7 +655,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -678,7 +678,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -687,7 +687,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Empty"
+                "$ref": "./protocol.v2.json#/definitions/Empty"
               }
             }
           }
@@ -700,7 +700,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                  "$ref": "./protocol.v2.json#/definitions/Ack"
                 }
               }
             }
@@ -710,7 +710,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -733,7 +733,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -745,7 +745,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/State"
+                  "$ref": "./protocol.v2.json#/definitions/State"
                 }
               }
             }
@@ -755,7 +755,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
@@ -779,7 +779,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "./protocol.v1.json#/definitions/GameId"
+              "$ref": "./protocol.v2.json#/definitions/GameId"
             }
           }
         ],
@@ -791,7 +791,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Access"
+                  "$ref": "./protocol.v2.json#/definitions/Access"
                 }
               }
             }
@@ -801,7 +801,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
                 }
               }
             }
