@@ -170,8 +170,8 @@
       "model": "Action",
       "value": {
         "kind": "pass",
-        "turnId": 1,
-        "commandId": "pia-02"
+        "turnId": 2,
+        "commandId": "ada-02"
       }
     },
     {
@@ -190,7 +190,7 @@
         "kind": "rocket",
         "direction": "right",
         "angle": 90,
-        "power": 60,
+        "power": 100,
         "turnId": 1,
         "commandId": "pia-04"
       }
@@ -225,6 +225,48 @@
         "commandId": "pia-04",
         "turnId": 1
       }
+    },
+    {
+      "model": "ActionReport",
+      "value": {
+        "seat": 1,
+        "hamster": 1,
+        "kind": "rocket",
+        "from": {
+          "x": 40,
+          "y": 57
+        },
+        "impact": {
+          "x": 45,
+          "y": 53
+        },
+        "changedRows": [
+          42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64
+        ],
+        "falls": [
+          {
+            "seat": 1,
+            "hamster": 1,
+            "from": {
+              "x": 40,
+              "y": 57
+            },
+            "to": {
+              "x": 40,
+              "y": 60
+            }
+          }
+        ],
+        "damage": [
+          {
+            "seat": 1,
+            "hamster": 1,
+            "amount": 47,
+            "cause": "splash"
+          }
+        ]
+      },
+      "note": "Variante indépendante au premier tour. La roquette touche la paroi latérale du terrier et l’explosion blesse le hamster de Pia."
     },
     {
       "model": "Problem",

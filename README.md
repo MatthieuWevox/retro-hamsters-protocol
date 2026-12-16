@@ -39,7 +39,7 @@ npm run --silent screen -- --after
 npm run --silent screen -- --jump
 ```
 
-Le [lecteur](tools/screen.mjs) imprime 24 lignes de 40 caractères ASCII. Le hamster actif `@` apparaît d’abord dans un terrier fermé. La roquette ouvre le plafond et le hamster perd 40 PV. À son prochain tour, un saut le ramène à la surface. Les exemples omettent les messages du tour adverse.
+Le [lecteur](tools/screen.mjs) imprime 24 lignes de 40 caractères ASCII. Le hamster actif `@` apparaît d’abord dans un terrier fermé. Depuis son point de départ, le hamster ouvre le plafond avec une roquette verticale de puissance 100 et conserve ses 100 PV. Une explosion trop proche peut toujours le blesser. À son prochain tour, un saut le ramène à la surface. Les exemples omettent les messages du tour adverse.
 
 - `#` représente le sol, les chiffres les autres équipes et `+` une case partagée. L’acteur reste prioritaire.
 - `R/G illimites` signifie que les roquettes et grenades sont disponibles sans limite. `SAUT < >` rappelle les deux directions de saut en cours de jeu.

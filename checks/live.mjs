@@ -134,7 +134,14 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     .slice(0, start.y)
     .some((row) => row[start.x] === '#')
   const direction = start.x < initial.terrain.width / 2 ? 'right' : 'left'
-  await play(host, { kind: 'rocket', power: 60, angle: covered ? 90 : -35, direction })
+  const fired = await play(host, {
+    kind: 'rocket',
+    power: covered ? 100 : 60,
+    angle: covered ? 90 : -35,
+    direction,
+  })
+  if (covered)
+    assert.equal(fired.hp, 100, 'Le terrier initial doit permettre une ouverture sans dégâts.')
   await send('leave', player)
   const paused = await send('state', viewer)
   assert.equal(paused.phase, 'paused')
@@ -175,6 +182,7 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
       const { action, state } = event.data
       const report = reports.get(event.revision)
       assert.equal(action.kind, report.kind)
+      if (covered && action.kind === 'rocket') assert.deepEqual(action.damage, [])
       assert.deepEqual(state.terrain, report.terrain)
       actions.push(action.kind)
     }

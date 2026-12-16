@@ -138,16 +138,20 @@ L’accusé et l’événement peuvent arriver dans les deux ordres. Pour un mê
 
 `rules.burrowChance` est un pourcentage entier de 0 à 100. À la création du terrain, une carte a par défaut 30 % de chances de contenir **un hamster enfermé**. Comme les autres cavités, le terrier est entièrement encodé dans `terrain.rows`. Afficher les espaces vides sous la première couche de sol pour que le joueur voie les parois. Une simple courbe de hauteur masquerait ce hamster.
 
-Le hamster peut marcher et sauter dans une direction. Pour ouvrir le plafond d’un terrier, le joueur utilise directement le lance-roquettes. Le tir peut retirer des PV à son propre hamster et termine son tour. À son prochain tour, le hamster peut sauter par l’ouverture. Le saut ne consomme aucune munition. `rules.jumpHeight` et `rules.jumpDistance` donnent la hauteur et la portée de référence en cellules, toutes deux de 16 par défaut. Leurs bornes sont respectivement de 1 à 90 et de 1 à 160. Le relief et les obstacles modifient l’arrivée. Lire la position finale dans l’état.
+Le terrier initial laisse assez d’espace au hamster pour ouvrir le plafond depuis sa position de départ avec une roquette verticale (`angle` de 90°, `power` de 100). Le hamster conserve ses 100 PV et le tir termine son tour. Une explosion trop proche, par exemple contre une paroi du terrier, peut toujours le blesser. Pour afficher les conséquences, lire `data.action.damage` et les PV de `data.state.players`.
+
+À son prochain tour, le hamster peut sauter par l’ouverture. Le saut ne consomme aucune munition. `rules.jumpHeight` et `rules.jumpDistance` donnent la hauteur et la portée de référence en cellules, toutes deux de 16 par défaut. Leurs bornes sont respectivement de 1 à 90 et de 1 à 160. Le relief et les obstacles modifient l’arrivée. Lire la position finale dans l’état.
 
 Les [exemples de commandes](../examples/echanges.json) et les messages suivants illustrent cette séquence fictive en duel.
 
 | Révision | Vue du terminal |
 |---|---|
-| 14 | Le [premier état](../examples/etat.json) montre le hamster de Pia en `(40, 60)`, sous un plafond fermé. |
-| 15 | [L’action résolue](../examples/action.json) ouvre le terrier. Le hamster perd 40 PV. Le serveur publie aussi [la trajectoire](../examples/effet.json). |
-| 16 à 18 | Ada joue puis la main revient à Pia. Les messages intermédiaires sont omis dans cette illustration. Sur le réseau, un saut de révision exige une [resynchronisation](#resynchronisation). |
-| 19 | [Le saut](../examples/saut.json) ramène le hamster en surface. Le tour reste ouvert. [Les points du saut](../examples/effet-saut.json) suivent ses pieds. |
+| 14 | Le [premier état](../examples/etat.json) montre le hamster de Pia en `(40, 57)`, sous un plafond fermé. |
+| 15 | [L’action résolue](../examples/action.json) ouvre le terrier. Le rapport contient `damage: []` et le hamster garde ses 100 PV. Le serveur publie aussi [la trajectoire](../examples/effet.json). |
+| 16 à 18 | Ada passe puis la main revient à Pia. Les messages intermédiaires sont omis dans cette illustration. Sur le réseau, un saut de révision exige une [resynchronisation](#resynchronisation). |
+| 19 | [Le saut](../examples/saut.json) ramène le hamster à la surface, aux coordonnées `(47, 43)`. Le tour reste ouvert. [Les points du saut](../examples/effet-saut.json) suivent ses pieds. |
+
+Une variante du premier tour figure dans [les échanges fictifs](../examples/echanges.json) sous le modèle `ActionReport`. L’explosion contre la paroi latérale coûte 47 PV au même hamster (`cause` vaut `splash`). Le rapport précise aussi sa chute de trois cellules dans le cratère. Cette variante est indépendante des révisions 14 à 19.
 
 La commande de saut n’accepte que les trois champs communs et la direction.
 

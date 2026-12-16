@@ -55,7 +55,22 @@ test('Ouverture du terrier puis saut au tour suivant de cette équipe', async ()
   const { data: rocket } = await example('action')
   const { data: jump, revision } = await example('saut')
   const effect = await example('effet-saut')
+  const { examples: messages } = await example('echanges')
+  const { value: command } = messages.find(
+    ({ model, value }) => model === 'Action' && value.kind === 'rocket',
+  )
+  assert.equal(command.turnId, initial.turn.id)
+  assert.equal(command.power, 100)
+  assert.equal(command.angle, 90)
   assert.equal(rocket.action.kind, 'rocket')
+  assert.deepEqual(rocket.action.damage, [])
+  const { x: startX, y: startY } = rocket.action.from
+  const covered = (state) =>
+    decode(state.terrain)
+      .slice(0, startY)
+      .some((row) => row[startX] === '#')
+  assert(covered(initial))
+  assert(!covered(rocket.state))
   assert.equal(rocket.state.revision, initial.revision + 1)
   assert.equal(rocket.state.phase, 'resolving')
   assert.equal(jump.action.kind, 'jump')
@@ -74,9 +89,23 @@ test('Ouverture du terrier puis saut au tour suivant de cette équipe', async ()
     const { x, y } = state.players[0].hamsters[0]
     assert.deepEqual(action.from, { x, y })
   }
-  for (const state of [initial, rocket.state, jump.state])
+  for (const state of [initial, rocket.state, jump.state]) {
+    assert.equal(state.players[0].hamsters[0].hp, 100)
     for (const team of state.players)
       assert.deepEqual(team.inventory, { rocket: null, grenade: null, pistol: 10 })
+  }
+})
+
+test('Une explosion proche de la paroi blesse encore le hamster du terrier', async () => {
+  const { data: opening } = await example('action')
+  const { examples: messages } = await example('echanges')
+  const { value: close } = messages.find(({ model }) => model === 'ActionReport')
+  assert.equal(close.kind, 'rocket')
+  assert.deepEqual(close.from, opening.action.from)
+  assert.deepEqual(close.damage, [
+    { seat: close.seat, hamster: close.hamster, amount: 47, cause: 'splash' },
+  ])
+  assert.equal(close.falls[0].to.y - close.from.y, 3)
 })
 
 test('V2 stricte, inventaire, puissance, saut et bornes du catalogue', async () => {
@@ -236,7 +265,7 @@ test('projection fictive sur 40 colonnes et 24 lignes après déformation du ter
     b = screen(after).split('\n')
   for (const lines of [a, screen(crater).split('\n'), b]) {
     assert.match(lines[2], /R\/G illimites/)
-    assert.match(lines[20], /P=10/)
+    assert.match(lines[20], /PV 1=100  P=10/)
     assert.equal(lines.length, 24)
     assert.ok(lines.every((row) => /^[ -~]{40}$/.test(row)))
     assert.equal(lines.slice(4, 19).join('').split('@').length, 2)
