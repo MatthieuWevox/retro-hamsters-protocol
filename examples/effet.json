@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
   "revision": 15,
   "type": "trajectory",
@@ -7,23 +7,23 @@
   "points": [
     {
       "x": 40,
-      "y": 43
+      "y": 56
     },
     {
-      "x": 49,
-      "y": 43
+      "x": 40,
+      "y": 54
     },
     {
-      "x": 58,
-      "y": 44
+      "x": 40,
+      "y": 52
     },
     {
-      "x": 67,
-      "y": 46
+      "x": 40,
+      "y": 50
     },
     {
-      "x": 76,
-      "y": 48
+      "x": 40,
+      "y": 49
     }
   ]
 }

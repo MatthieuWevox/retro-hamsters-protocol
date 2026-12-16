@@ -12,13 +12,13 @@
       "operation": "event",
       "model": "GameEvent",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 12,
         "type": "playerChanged",
         "data": {
           "state": {
-            "version": 1,
+            "version": 2,
             "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
             "revision": 12,
             "serverTime": 1700000012000,
@@ -77,16 +77,28 @@
               "maxWind": 8,
               "pistol": {
                 "damage": 40,
-                "stock": null
+                "stock": 10
               },
               "rocket": {
-                "stock": 3,
+                "stock": null,
                 "damage": 65,
                 "minPower": 10,
                 "maxPower": 100,
                 "radius": 18,
                 "crater": 11
-              }
+              },
+              "burrowChance": 30,
+              "defaultWeapon": "rocket",
+              "grenade": {
+                "stock": null,
+                "damage": 55,
+                "minPower": 10,
+                "maxPower": 100,
+                "radius": 15,
+                "bounces": 2
+              },
+              "jumpHeight": 16,
+              "jumpDistance": 16
             },
             "host": 1,
             "players": [
@@ -98,8 +110,9 @@
                 "connected": true,
                 "hamsters": [],
                 "inventory": {
-                  "pistol": null,
-                  "rocket": 3
+                  "rocket": null,
+                  "grenade": null,
+                  "pistol": 10
                 }
               },
               {
@@ -110,8 +123,9 @@
                 "connected": true,
                 "hamsters": [],
                 "inventory": {
-                  "pistol": null,
-                  "rocket": 3
+                  "rocket": null,
+                  "grenade": null,
+                  "pistol": 10
                 }
               }
             ],
@@ -135,13 +149,13 @@
       "operation": "event",
       "model": "GameEvent",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 13,
         "type": "playerChanged",
         "data": {
           "state": {
-            "version": 1,
+            "version": 2,
             "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
             "revision": 13,
             "serverTime": 1700000013000,
@@ -200,16 +214,28 @@
               "maxWind": 8,
               "pistol": {
                 "damage": 40,
-                "stock": null
+                "stock": 10
               },
               "rocket": {
-                "stock": 3,
+                "stock": null,
                 "damage": 65,
                 "minPower": 10,
                 "maxPower": 100,
                 "radius": 18,
                 "crater": 11
-              }
+              },
+              "burrowChance": 30,
+              "defaultWeapon": "rocket",
+              "grenade": {
+                "stock": null,
+                "damage": 55,
+                "minPower": 10,
+                "maxPower": 100,
+                "radius": 15,
+                "bounces": 2
+              },
+              "jumpHeight": 16,
+              "jumpDistance": 16
             },
             "host": 1,
             "players": [
@@ -221,8 +247,9 @@
                 "connected": true,
                 "hamsters": [],
                 "inventory": {
-                  "pistol": null,
-                  "rocket": 3
+                  "rocket": null,
+                  "grenade": null,
+                  "pistol": 10
                 }
               },
               {
@@ -233,8 +260,9 @@
                 "connected": true,
                 "hamsters": [],
                 "inventory": {
-                  "pistol": null,
-                  "rocket": 3
+                  "rocket": null,
+                  "grenade": null,
+                  "pistol": 10
                 }
               }
             ],
@@ -258,7 +286,7 @@
       "operation": "state",
       "model": "State",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 12,
         "serverTime": 1700000012000,
@@ -317,16 +345,28 @@
           "maxWind": 8,
           "pistol": {
             "damage": 40,
-            "stock": null
+            "stock": 10
           },
           "rocket": {
-            "stock": 3,
+            "stock": null,
             "damage": 65,
             "minPower": 10,
             "maxPower": 100,
             "radius": 18,
             "crater": 11
-          }
+          },
+          "burrowChance": 30,
+          "defaultWeapon": "rocket",
+          "grenade": {
+            "stock": null,
+            "damage": 55,
+            "minPower": 10,
+            "maxPower": 100,
+            "radius": 15,
+            "bounces": 2
+          },
+          "jumpHeight": 16,
+          "jumpDistance": 16
         },
         "host": 1,
         "players": [
@@ -338,8 +378,9 @@
             "connected": true,
             "hamsters": [],
             "inventory": {
-              "pistol": null,
-              "rocket": 3
+              "rocket": null,
+              "grenade": null,
+              "pistol": 10
             }
           },
           {
@@ -350,8 +391,9 @@
             "connected": true,
             "hamsters": [],
             "inventory": {
-              "pistol": null,
-              "rocket": 3
+              "rocket": null,
+              "grenade": null,
+              "pistol": 10
             }
           }
         ],
@@ -385,13 +427,13 @@
       "operation": "event",
       "model": "GameEvent",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 15,
         "type": "playerChanged",
         "data": {
           "state": {
-            "version": 1,
+            "version": 2,
             "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
             "revision": 15,
             "serverTime": 1700000015000,
@@ -450,16 +492,28 @@
               "maxWind": 8,
               "pistol": {
                 "damage": 40,
-                "stock": null
+                "stock": 10
               },
               "rocket": {
-                "stock": 3,
+                "stock": null,
                 "damage": 65,
                 "minPower": 10,
                 "maxPower": 100,
                 "radius": 18,
                 "crater": 11
-              }
+              },
+              "burrowChance": 30,
+              "defaultWeapon": "rocket",
+              "grenade": {
+                "stock": null,
+                "damage": 55,
+                "minPower": 10,
+                "maxPower": 100,
+                "radius": 15,
+                "bounces": 2
+              },
+              "jumpHeight": 16,
+              "jumpDistance": 16
             },
             "host": 1,
             "players": [
@@ -471,8 +525,9 @@
                 "connected": true,
                 "hamsters": [],
                 "inventory": {
-                  "pistol": null,
-                  "rocket": 3
+                  "rocket": null,
+                  "grenade": null,
+                  "pistol": 10
                 }
               },
               {
@@ -483,8 +538,9 @@
                 "connected": true,
                 "hamsters": [],
                 "inventory": {
-                  "pistol": null,
-                  "rocket": 3
+                  "rocket": null,
+                  "grenade": null,
+                  "pistol": 10
                 }
               }
             ],
@@ -514,7 +570,7 @@
       "operation": "state",
       "model": "State",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 15,
         "serverTime": 1700000015000,
@@ -573,16 +629,28 @@
           "maxWind": 8,
           "pistol": {
             "damage": 40,
-            "stock": null
+            "stock": 10
           },
           "rocket": {
-            "stock": 3,
+            "stock": null,
             "damage": 65,
             "minPower": 10,
             "maxPower": 100,
             "radius": 18,
             "crater": 11
-          }
+          },
+          "burrowChance": 30,
+          "defaultWeapon": "rocket",
+          "grenade": {
+            "stock": null,
+            "damage": 55,
+            "minPower": 10,
+            "maxPower": 100,
+            "radius": 15,
+            "bounces": 2
+          },
+          "jumpHeight": 16,
+          "jumpDistance": 16
         },
         "host": 1,
         "players": [
@@ -594,8 +662,9 @@
             "connected": true,
             "hamsters": [],
             "inventory": {
-              "pistol": null,
-              "rocket": 3
+              "rocket": null,
+              "grenade": null,
+              "pistol": 10
             }
           },
           {
@@ -606,8 +675,9 @@
             "connected": true,
             "hamsters": [],
             "inventory": {
-              "pistol": null,
-              "rocket": 3
+              "rocket": null,
+              "grenade": null,
+              "pistol": 10
             }
           }
         ],
@@ -639,7 +709,7 @@
       "operation": "heartbeat",
       "model": "Ack",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 16,
         "serverTime": 1700000016000
@@ -653,7 +723,7 @@
       "operation": "state",
       "model": "State",
       "value": {
-        "version": 1,
+        "version": 2,
         "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "revision": 16,
         "serverTime": 1700000016000,
@@ -712,16 +782,28 @@
           "maxWind": 8,
           "pistol": {
             "damage": 40,
-            "stock": null
+            "stock": 10
           },
           "rocket": {
-            "stock": 3,
+            "stock": null,
             "damage": 65,
             "minPower": 10,
             "maxPower": 100,
             "radius": 18,
             "crater": 11
-          }
+          },
+          "burrowChance": 30,
+          "defaultWeapon": "rocket",
+          "grenade": {
+            "stock": null,
+            "damage": 55,
+            "minPower": 10,
+            "maxPower": 100,
+            "radius": 15,
+            "bounces": 2
+          },
+          "jumpHeight": 16,
+          "jumpDistance": 16
         },
         "host": 1,
         "players": [
@@ -733,8 +815,9 @@
             "connected": true,
             "hamsters": [],
             "inventory": {
-              "pistol": null,
-              "rocket": 3
+              "rocket": null,
+              "grenade": null,
+              "pistol": 10
             }
           },
           {
@@ -745,8 +828,9 @@
             "connected": true,
             "hamsters": [],
             "inventory": {
-              "pistol": null,
-              "rocket": 3
+              "rocket": null,
+              "grenade": null,
+              "pistol": 10
             }
           }
         ],

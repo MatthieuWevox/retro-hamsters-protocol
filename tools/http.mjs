@@ -124,16 +124,16 @@ const operations = [
     12000,
   ],
 ]
-const schema = (name) => ({ $ref: './protocol.v1.json#/definitions/' + name })
+const schema = (name) => ({ $ref: './protocol.v2.json#/definitions/' + name })
 const content = (name) => ({ 'application/json': { schema: schema(name) } })
 export const http = {
   openapi: '3.1.0',
   info: {
     title: 'Retro Hamsters',
-    version: '1.0.0',
-    description: 'Transport HTTP de la V1. Les horloges sont exprimées en millisecondes.',
+    version: '2.0.0',
+    description: 'Transport HTTP de la V2. Les horloges sont exprimées en millisecondes.',
   },
-  servers: [{ url: '/api/v1' }],
+  servers: [{ url: '/api/v2' }],
   components: {
     securitySchemes: {
       adapter: {

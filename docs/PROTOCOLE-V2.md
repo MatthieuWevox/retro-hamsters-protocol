@@ -1,24 +1,25 @@
-# Protocole V1 pour les adaptateurs
+# Protocole V2 pour les adaptateurs
 
-**Édition 1.0.0, vérifiée sur le réseau de recette.** Le test [de conformité](../checks/live.mjs) compare les quinze opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v1.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
+**Édition 2.0.0.** Le test [de conformité](../checks/live.mjs) compare les quinze opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
 
+- [Migrer depuis la V1](#compatibilité)
 - [Première connexion](#première-connexion)
 - [Opérations HTTP](#opérations-http)
 - [Vie d’une partie](#vie-dune-partie)
 - [État et commandes](#état-et-commandes)
+- [Sauts et terriers](#sauts-et-terriers)
 - [Terrain](#terrain)
 - [Redis et révisions](#redis-et-révisions)
 - [Resynchronisation](#resynchronisation)
 - [Écrans lents ou monochromes](#écrans-lents-ou-monochromes)
 - [Erreurs et limites](#erreurs-et-limites)
-- [Compatibilité](#compatibilité)
 
 ## Première connexion
 
 Les appareils utilisent le langage et la représentation de leur choix. L’adaptateur garde les accès réseau, envoie les intentions et traduit les réponses. Le serveur décide de chaque résultat, du temps et des places. L’organisateur fournit deux adresses sur un réseau local de confiance. Les ports habituels sont 3100 pour HTTP et 6379 pour Redis. Les transports locaux sont en clair. Restreindre les accès à la salle et utiliser un tunnel chiffré si le réseau l’exige.
 
-1. Faire `POST /api/v1/adapters` avec `{}`. Garder les trois valeurs de la réponse `Adapter` en mémoire dans le processus adaptateur. Le champ `adapterToken` sert aux en-têtes HTTP. Les deux autres servent à `AUTH username redisPassword` dans Redis.
-2. Pour créer, faire `POST /api/v1/games` avec `{"name":"Pia"}` et l’en-tête `X-Adapter-Token`. Afficher l’ID et le code au créateur en privé. Pour rejoindre directement, faire `POST /api/v1/games/001234/join` avec `{"name":"Ada","password":"0123"}` et le même type d’en-tête.
+1. Faire `POST /api/v2/adapters` avec `{}`. Garder les trois valeurs de la réponse `Adapter` en mémoire dans le processus adaptateur. Le champ `adapterToken` sert aux en-têtes HTTP. Les deux autres servent à `AUTH username redisPassword` dans Redis.
+2. Pour créer, faire `POST /api/v2/games` avec `{"name":"Pia"}` et l’en-tête `X-Adapter-Token`. Afficher l’ID et le code au créateur en privé. Pour rejoindre directement, faire `POST /api/v2/games/001234/join` avec `{"name":"Ada","password":"0123"}` et le même type d’en-tête.
 3. Chaque réponse `Admission` donne une identité de terminal indépendante. Conserver `token` par session, `gameId` et `instanceId` par partie. Le nom, le rôle et la place renvoyés font foi. Un `Offer` demande une confirmation avant cette étape.
 4. Démarrer les signaux de présence individuels. S’abonner au canal `events` de l’instance puis lire `GET /state` avec le jeton individuel. Suivre la [procédure de synchronisation](#resynchronisation) à chaque réabonnement. Si Redis tombe, continuer par HTTP.
 5. Les joueurs confirment chacun `{"ready":true}` sur `PATCH /me`. Le créateur lance avec `POST /start` et `{}`. Le premier joueur voit son numéro dans `turn.seat` et peut envoyer une commande à `POST /actions`. Une lecture de `state` suffit pour dessiner un premier écran.
@@ -38,7 +39,7 @@ Ne mettre aucun de ces secrets dans une URL, une trace, un message de partie, un
 
 ## Opérations HTTP
 
-Les routes ont le préfixe `/api/v1`. Dans le tableau, `G` signifie `/games/{id}`. Utiliser du JSON UTF-8 avec `Content-Type: application/json`. Envoyer `{}` pour `Empty` et aucun corps pour `GET`. Les noms de modèles correspondent à `definitions` dans le [JSON Schema](../schemas/protocol.v1.json). [OpenAPI](../schemas/openapi.v1.json) décrit les méthodes et en-têtes. Les objets refusent les propriétés inconnues.
+Les routes ont le préfixe `/api/v2`. Dans le tableau, `G` signifie `/games/{id}`. Utiliser du JSON UTF-8 avec `Content-Type: application/json`. Envoyer `{}` pour `Empty` et aucun corps pour `GET`. Les noms de modèles correspondent à `definitions` dans le [JSON Schema](../schemas/protocol.v2.json). [OpenAPI](../schemas/openapi.v2.json) décrit les méthodes et en-têtes. Les objets refusent les propriétés inconnues.
 
 **A** désigne l’en-tête adaptateur et **S** le jeton individuel. **A + S** exige les deux. **Créateur** désigne la place `host` du lobby. Un spectateur peut lire, se signaler, reprendre sa propre session ou quitter.
 
@@ -79,7 +80,7 @@ Le public rejoint avec `{}` sur `spectate`. En mode `private`, fournir `password
 - En `paused`, conserver `turn.id`, `turn.hamster`, `turn.remainingMs`, `pausedSeat` et `elapsedMs`. Le délai de 15 secondes avant détection se décompte normalement. La pause ne retire aucun PV et n’a pas de limite de deux minutes.
 - Avec le jeton encore légitime, utiliser `resume`. L’ancienne valeur cesse de fonctionner. L’adaptateur peut changer. Installer l’admission reçue, se réabonner et recharger l’état. Le serveur ne change pas la place et conserve les commandes déjà traitées.
 - `Resume` accepte `{}`. Pour résister à une réponse perdue, générer au préalable un `resumeId` privé de 32 octets aléatoires encodé en base64url sans remplissage. Envoyer cet unique champ dans le corps et conserver sa valeur jusqu’à réception. Seule la répétition exacte avec le même ancien jeton, le même `resumeId` et le même adaptateur peut récupérer la réponse déjà émise, sans nouvelle révision. Cette possibilité prend fin au premier battement confirmé du nouveau jeton, au départ, à la rotation suivante ou dès le constat d’absence. L’ancien jeton reste immédiatement interdit sur toutes les autres opérations. Un nouvel essai de reprise ultérieur exige une nouvelle valeur.
-- Sans le jeton, envoyer un `join` ordinaire avec le code et son pseudo. Une place absente encore vivante donne une réponse 202. La place qui attend a priorité. Afficher « Tu reprendras la place de Pia » avec le nom de `Offer`. Une fois la proposition confirmée, refaire `join` avec les mêmes champs, `confirmSeat` égal à `Offer.seat` et `instanceId` égal à `Offer.instanceId`. Les [exemples](../examples/echanges.json) illustrent les deux requêtes. La proposition ne réserve rien. Une seule confirmation ou reprise gagne la course, les autres obtiennent un refus. Le remplaçant hérite du nom de la place et reçoit un nouveau jeton.
+- Sans le jeton, envoyer un `join` ordinaire avec le code et son pseudo. Une place absente encore vivante donne une réponse 202. La place qui attend a priorité. Afficher « Tu reprendras la place de Pia » avec le nom de `Offer`. Une fois la proposition confirmée, refaire `join` avec les mêmes champs, `confirmSeat` égal à `Offer.seat` et `instanceId` égal à `Offer.instanceId`. Les [exemples](../examples/echanges.json) illustrent les deux requêtes. La proposition ne réserve rien. Une seule confirmation ou reprise gagne la course, les autres obtiennent un refus. Le remplaçant hérite du nom, des personnages et de l’inventaire courant de la place et reçoit un nouveau jeton.
 - Si tous les joueurs d’une manche sont absents, elle disparaît après `emptyMs` (600 000 ms), spectateurs compris. Un redémarrage du service efface toutes les parties et sessions. Fermer les flux, revenir à l’accueil avec une explication et réinscrire l’adaptateur si nécessaire.
 
 ## État et commandes
@@ -98,6 +99,16 @@ Les dates `serverTime`, `deadline` et `resolutionUntil` sont des entiers en mill
 
 Hors `playing`, l’échéance du tour vaut `null`. `elapsedMs` compte le temps actif, résolutions comprises. Chaque équipe joue le prochain hamster vivant après celui de son tour précédent, dans l’ordre des `number`, puis revient au premier vivant. Un personnage à 0 PV reste dans les données et ne joue plus. Une place éliminée sort de la rotation. Les numéros restent stables. Un tour dure normalement 60 000 ms. À partir de 1 800 000 ms actifs, chaque début de tour d’équipe enlève simultanément 5 PV à tous les survivants. L’absence de survivant donne une égalité. La reprise d’un tour ne déclenche aucun nouveau retrait.
 
+### Inventaire d’équipe
+
+Sélectionner le lance-roquettes (`rules.defaultWeapon` vaut `rocket`) par défaut. Chaque équipe commence avec le même inventaire.
+
+```json
+{"rocket":null,"grenade":null,"pistol":10}
+```
+
+Dans `players[].inventory`, `null` signifie illimité. Afficher « ∞ » pour les roquettes et les grenades. Les dix balles du pistolet sont partagées entre tous les hamsters de la place. Chaque tir accepté consomme une balle, même si la cible est manquée. À zéro, désactiver le pistolet. Utiliser le dernier état reçu après chaque action, reconnexion ou remplacement. Un accusé ne change jamais le compteur à lui seul.
+
 ### Envoyer une intention
 
 Chaque `Action` contient `turnId` (l’entier `turn.id` courant), `commandId` (de 1 à 64 caractères ASCII parmi lettres, chiffres, point, tiret, soulignement) et `kind`. Choisir un identifiant neuf par intention dans la session, y compris après `resume`. Les champs varient selon `kind`.
@@ -105,15 +116,44 @@ Chaque `Action` contient `turnId` (l’entier `turn.id` courant), `commandId` (d
 | `kind` | Autres champs obligatoires | Conséquence en cas d’acceptation |
 |---|---|---|
 | `move` | `direction` et `steps` de 1 à `rules.maxSteps` (8 au maximum) | Déplacement partiel possible. Le tour continue si le personnage survit. |
-| `pistol` | `direction` et `angle` de −90 à 90 | Ligne droite sans vent. 40 PV sur contact direct, stock `null` illimité. Fin des entrées. |
-| `rocket` | `direction`, `angle` et `power` de 10 à 100 | Le vent intervient. Une unité du stock commun de 3 est consommée, même en cas de sortie. Fin des entrées. |
+| `jump` | `direction` | Saut vers la gauche ou la droite. Le tour continue si le personnage survit. |
+| `rocket` | `direction`, `angle` et `power` | Le vent intervient. Peut ouvrir un cratère. Fin des entrées. |
+| `grenade` | `direction`, `angle` et `power` | Rebondit sur le terrain. Le vent est sans effet et le sol reste intact. Fin des entrées. |
+| `pistol` | `direction` et `angle` | Ligne droite sans vent. 40 PV sur contact direct. Fin des entrées. |
 | `pass` | Aucun | Rend la main après résolution. |
 
-Toutes les valeurs numériques demandées sont entières. `left` pointe à gauche et `right` à droite. L’angle en degrés est relatif à l’horizontale du côté choisi. Zéro est horizontal, +90 vers le haut et −90 vers le bas. Le centre de départ est `(x, y − floor(rules.height / 2))`. Le vent est un indice signé en unités de jeu, de −8 vers la gauche à +8 vers la droite par défaut. Zéro signifie calme. La puissance est exprimée en points de jeu. Utiliser les bornes `rules.rocket.minPower` et `maxPower` reçues.
+Toutes les valeurs numériques demandées sont entières. `left` pointe à gauche et `right` à droite. L’angle en degrés est relatif à l’horizontale du côté choisi. Zéro est horizontal, +90 vers le haut et −90 vers le bas. Le centre de départ est `(x, y − floor(rules.height / 2))`. Le vent est un indice signé en unités de jeu, de −8 vers la gauche à +8 vers la droite par défaut. Zéro signifie calme. La puissance en points de jeu est comprise entre 10 et 100. Utiliser les bornes `minPower` et `maxPower` de l’objet choisi dans `rules`.
 
-Les valeurs d’équilibrage se lisent dans `rules`. Par défaut, l’objet `rocket` retire 65 PV en contact direct. Les autres personnages dans un rayon de 18 cellules, alliés compris, perdent `ceil(65 × (1 − distance / 18))` PV selon la distance entre leur centre et l’impact. Le cratère enlève les cellules solides à distance inférieure ou égale à 11. Le serveur arrondit les points de la trajectoire à la cellule la plus proche, une demi-unité vers la coordonnée supérieure. Il transmet les conséquences finales. Un terminal n’a besoin d’aucun calcul de trajectoire.
+| Réglage initial dans `rules` | Stock de départ | Contact direct | Rayon d’effet | Rayon du cratère | Rebonds |
+|---|---|---|---|---|---|
+| `rocket` | `null` | 65 PV | 18 cellules | 11 cellules | — |
+| `grenade` | `null` | 55 PV | 15 cellules | — | 2 au maximum |
+| `pistol` | 10 | 40 PV | — | — | — |
+
+Pour `rocket` et `grenade`, les autres personnages dans le rayon d’effet, alliés et tireur compris, perdent `ceil(damage × (1 − distance / radius))` PV selon la distance entre leur centre et l’impact. Seule la roquette retire les cellules solides à distance inférieure ou égale à `rules.rocket.crater`. La limite de rebonds `rules.grenade.bounces` est comprise entre 0 et 10. Le serveur transmet les conséquences finales. L’adaptateur peut ignorer toutes les trajectoires.
 
 L’accusé et l’événement peuvent arriver dans les deux ordres. Pour un même jeton logique et une même commande admise au contrôle métier, le même contenu restitue l’accusé ou le refus sans nouvelle mutation. Réutiliser cet identifiant avec un contenu différent produit `COMMAND_CONFLICT`. Une erreur de syntaxe ou d’authentification précède ce contrôle. Un refus ne ferme pas le tour. En cas de doute après coupure, relire l’état et le tour avant toute décision, sans rejouer automatiquement l’intention.
+
+### Sauts et terriers
+
+`rules.burrowChance` est un pourcentage entier de 0 à 100. À la création du terrain, une carte a par défaut 30 % de chances de contenir **un hamster enfermé**. Comme les autres cavités, le terrier est entièrement encodé dans `terrain.rows`. Afficher les espaces vides sous la première couche de sol pour que le joueur voie les parois. Une simple courbe de hauteur masquerait ce hamster.
+
+Le hamster peut marcher et sauter dans une direction. Pour ouvrir le plafond d’un terrier, le joueur utilise directement le lance-roquettes. Le tir peut retirer des PV à son propre hamster et termine son tour. À son prochain tour, le hamster peut sauter par l’ouverture. Le saut ne consomme aucune munition. `rules.jumpHeight` et `rules.jumpDistance` donnent la hauteur et la portée de référence en cellules, toutes deux de 16 par défaut. Leurs bornes sont respectivement de 1 à 90 et de 1 à 160. Le relief et les obstacles modifient l’arrivée. Lire la position finale dans l’état.
+
+Les [exemples de commandes](../examples/echanges.json) et les messages suivants illustrent cette séquence fictive en duel.
+
+| Révision | Vue du terminal |
+|---|---|
+| 14 | Le [premier état](../examples/etat.json) montre le hamster de Pia en `(40, 60)`, sous un plafond fermé. |
+| 15 | [L’action résolue](../examples/action.json) ouvre le terrier. Le hamster perd 40 PV. Le serveur publie aussi [la trajectoire](../examples/effet.json). |
+| 16 à 18 | Ada joue puis la main revient à Pia. Les messages intermédiaires sont omis dans cette illustration. Sur le réseau, un saut de révision exige une [resynchronisation](#resynchronisation). |
+| 19 | [Le saut](../examples/saut.json) ramène le hamster en surface. Le tour reste ouvert. [Les points du saut](../examples/effet-saut.json) suivent ses pieds. |
+
+La commande de saut n’accepte que les trois champs communs et la direction.
+
+```json
+{"kind":"jump","direction":"right","commandId":"pia-05","turnId":3}
+```
 
 ## Terrain
 
@@ -146,7 +186,7 @@ La ligne `[[0,2],[8,4]]` contient deux cellules solides à gauche et quatre à d
 ############
 ```
 
-Dans [l’exemple à taille réelle](../examples/action.json), remplacer les lignes `changedRows` du [terrain initial](../examples/etat.json) par les lignes de même indice de `data.state.terrain.rows`. En cas de doute, reconstruire toutes les lignes. Une graine ou un décor ne permettent pas de retrouver les cratères.
+Dans [l’exemple à taille réelle](../examples/action.json), remplacer les lignes `changedRows` du [terrain initial](../examples/etat.json) par les lignes de même indice de `data.state.terrain.rows`. En cas de doute, reconstruire toutes les lignes. Une graine ou un décor ne permettent pas de retrouver les cratères ou les terriers.
 
 ## Redis et révisions
 
@@ -160,7 +200,7 @@ Utiliser une connexion de lecture authentifiée et `SUBSCRIBE` sur les noms exac
 
 La chaîne entre accolades est remplacée par l’UUID sans accolades. Les autorisations de l’adaptateur reflètent l’union des sessions présentes par partie. Dès le départ de son dernier joueur, il perd `social` pour cette partie. Le départ du dernier lecteur retire aussi les deux autres canaux. Un adaptateur sans aucune session active expire après 15 minutes. Un changement de droits peut fermer une connexion. Rétablir uniquement les abonnements encore autorisés et relire `state`. Quand l’ouverture suit de très près l’admission ou un redémarrage de Redis, patienter brièvement et vérifier l’accès HTTP avant de retenter.
 
-Chaque objet porte `version: 1`, `instanceId` et `revision`. La première révision est 1. La suite progresse de un à chaque changement logique. `GameEvent.data.state` porte les mêmes identifiants. Il contient l’état complet après la transition. Les horloges évoluent entre deux révisions. Les messages facultatifs n’incrémentent jamais la révision.
+Chaque objet porte `version: 2`, `instanceId` et `revision`. La première révision est 1. La suite progresse de un à chaque changement logique. `GameEvent.data.state` porte les mêmes identifiants. Il contient l’état complet après la transition. Les horloges évoluent entre deux révisions. Les messages facultatifs n’incrémentent jamais la révision.
 
 | `GameEvent.type` | Lecture |
 |---|---|
@@ -172,7 +212,11 @@ Chaque objet porte `version: 1`, `instanceId` et `revision`. La première révis
 | `paused`, `resumed` | Attente d’une place ou reprise du même tour. |
 | `finished` | Résultat définitif et entrées closes. |
 
-Au début d’un tour, y compris en cas de pause ou de fin, `data.attrition` peut décrire le retrait collectif et ses conséquences, `data.falls` les chutes associées. Chaque `Damage` donne le nombre de PV effectivement perdus et la cause (`hit`, `splash`, `fall`, `void` ou `suddenDeath`). Une chute vers `null` signifie une sortie. Un [effet](../examples/effet.json) de type `trajectory` donne `points` et `durationMs`. L’associer à la même révision que l’action, l’ignorer si la vue est déjà plus récente. Le message `social` donne `seat` et `content`. Une émote vaut `hello`, `wow`, `gg` ou `oops`. Le texte comporte de 1 à 120 points de code, sans contrôles ni caractères de formatage. L’afficher comme texte brut.
+Au début d’un tour, y compris en cas de pause ou de fin, `data.attrition` peut décrire le retrait collectif et ses conséquences, `data.falls` les chutes associées. Chaque `Damage` donne le nombre de PV effectivement perdus et la cause (`hit`, `splash`, `fall`, `void` ou `suddenDeath`). Une chute vers `null` signifie une sortie.
+
+Un [effet](../examples/effet.json) de type `trajectory` donne `points` et `durationMs`. L’associer à la même révision que l’action et l’ignorer si la vue est déjà plus récente. Quand `data.action.kind` vaut `jump`, les points représentent les **pieds** du hamster pendant le saut (500 ms par défaut). Pour un tir, ils représentent le projectile, rebonds inclus. Si l’effet manque, dessiner directement l’état reçu.
+
+Le message `social` donne `seat` et `content`. Une émote vaut `hello`, `wow`, `gg` ou `oops`. Le texte comporte de 1 à 120 points de code, sans contrôles ni caractères de formatage. L’afficher comme texte brut.
 
 ## Resynchronisation
 
@@ -190,11 +234,11 @@ Redis fournit une [livraison au plus une fois](https://redis.io/docs/latest/deve
 
 Une seule souscription logique par instance suffit pour plusieurs appareils. Vérifier `access` pour chaque lecteur, puis à chaque changement de droits ou perte de continuité. Filtrer les conversations pour les spectateurs, même si d’autres joueurs du même adaptateur les reçoivent. Dissocier les entrées, les signaux de présence et la file de sortie de chaque terminal. Remplacer les images non encore dessinées par la dernière vue complète disponible. Un appareil lent peut ignorer `fx`. Il dispose du même temps de jeu.
 
-Un affichage de 40 colonnes peut consacrer une ligne au tour, une au stock et le reste à une fenêtre centrée sur la place active. Numéroter les équipes de 1 à 4 et ajouter le numéro stable du personnage, par exemple `2.3`. Pour une vue générale de largeur `C` et hauteur `L`, projeter une cellule en `floor(x × C / width)`, `floor(y × L / height)`. Afficher en priorité l’acteur, puis les autres personnages, puis le terrain. Permettre de consulter la liste des équipes ou de changer de fenêtre quand plusieurs personnages partagent une case. Une interface texte peut proposer gauche, droite, direction de visée, angle, objet, puissance, confirmation et passe.
+Un affichage de 40 colonnes peut consacrer une ligne au tour, une au stock et le reste à une fenêtre centrée sur la place active. Numéroter les équipes de 1 à 4 et ajouter le numéro stable du personnage, par exemple `2.3`. Pour une vue générale de largeur `C` et hauteur `L`, projeter une cellule en `floor(x × C / width)`, `floor(y × L / height)`. Afficher en priorité l’acteur, puis les autres personnages, puis le terrain. Permettre de consulter la liste des équipes ou de changer de fenêtre quand plusieurs personnages partagent une case. Une interface texte peut proposer marche ou saut à gauche et à droite, choix de l’arme, direction de visée, angle, puissance selon l’objet, confirmation et passe. Le [lecteur hors ligne](../tools/screen.mjs) illustre la remontée d’un hamster sur 40 colonnes.
 
 ## Erreurs et limites
 
-Le corps d’un refus est un `Problem`, par exemple `{"version":1,"error":{"code":"NOT_YOUR_TURN","message":"Ce n’est pas ton tour."}}`. Tester le code et traduire le message si nécessaire.
+Le corps d’un refus est un `Problem`, par exemple `{"version":2,"error":{"code":"NOT_YOUR_TURN","message":"Ce n’est pas ton tour."}}`. Tester le code et traduire le message si nécessaire.
 
 | HTTP | Codes et conduite conseillée |
 |---|---|
@@ -204,7 +248,7 @@ Le corps d’un refus est un `Problem`, par exemple `{"version":1,"error":{"code
 | 404 | `GAME_NOT_FOUND` ou `INVALID_REQUEST` pour une route inconnue. |
 | 409 | `GAME_FULL`, `NAME_TAKEN`, `COLOR_TAKEN`, `NOT_READY`, `WRONG_PHASE`, `NO_VACANCY`, `SEAT_TAKEN`. Actualiser le lobby ou la proposition. |
 | 409 | `SESSION_AWAY` pour une reprise, `STALE_TURN` pour un tour dépassé, `COMMAND_CONFLICT` pour un identifiant réutilisé. |
-| 409 | `BLOCKED` ou `NO_AMMO`. Choisir une autre action. |
+| 409 | `BLOCKED` si le mouvement est impossible. `NO_AMMO` si le pistolet est vide. Choisir une autre action. |
 | 413 | `TOO_LARGE` si le corps dépasse 2 048 octets. |
 | 429 | `RATE_LIMITED` ou `BUSY`. Ralentir et respecter `Retry-After` lorsqu’il existe. |
 | 500, 503 | `INTERNAL` ou `UNAVAILABLE`. Vérifier la disponibilité puis l’état avant toute nouvelle intention. |
@@ -227,6 +271,14 @@ Une session joueur peut envoyer un message social par seconde. Le service accuei
 
 ## Compatibilité
 
-Le contrat HTTP utilise `/api/v1`. Sur Redis, refuser une version majeure différente. Les noms courts des canaux sont stables et les enveloppes transportent `version`. Les schémas ferment les objets, donc une modification incompatible de forme, de type ou d’unité exige une publication majeure distincte.
+Le contrat V2 est incompatible avec la V1. La [documentation V1](https://github.com/MatthieuWevox/retro-hamsters-protocol/blob/3b7eb7d6e0fa06e668637fc60e07f4b854fc2e4b/docs/PROTOCOLE-V1.md) et les [schémas V1](https://github.com/MatthieuWevox/retro-hamsters-protocol/tree/3b7eb7d6e0fa06e668637fc60e07f4b854fc2e4b/schemas) restent consultables à la révision `3b7eb7d`.
 
-L’édition 1.0 remplace les extraits provisoires. Les identifiants d’instance sont des UUID v4. L’événement de disponibilité s’appelle `playerChanged` et fournit un état complet. Les accès adaptateur, la proposition de remplacement en deux étapes, le code privé, le contrôle d’accès individuel et les canaux facultatifs ont des modèles vérifiés. Les nombres du catalogue sont les réglages initiaux, le client doit lire les valeurs effectivement annoncées.
+### Migrer un adaptateur V1
+
+1. Installer ensemble [OpenAPI](../schemas/openapi.v2.json), [JSON Schema](../schemas/protocol.v2.json) et, en TypeScript, [les types](../schemas/contract.ts) avec la racine `RetroHamstersV2`. Les quinze opérations HTTP utilisent désormais `/api/v2`.
+2. Réinscrire l’adaptateur sur le service V2. Refuser toute enveloppe dont `version` diffère de `2`. Les trois noms de canaux Redis, les rôles, la reprise et la synchronisation sont inchangés. Séparer les caches par version et par instance.
+3. Inverser le traitement des stocks du pistolet et du lance-roquettes. Ajouter la grenade illimitée et sélectionner `rules.defaultWeapon` par défaut. Seule une valeur numérique de zéro rend une arme indisponible.
+4. Prendre en charge `jump` et `grenade` dans les commandes et les rapports. Utiliser les paramètres de saut, le nombre de rebonds et les limites de puissance du catalogue. Reconstruire tous les segments du terrain pour préserver les cavités fermées.
+5. Rejouer les exemples avec `npm test` et `npm run validate`, puis contrôler les échanges sur un service V2 de recette avec `npm run test:live`.
+
+Les schémas ferment les objets. Toute modification incompatible de forme, de type ou d’unité exige une publication majeure distincte.

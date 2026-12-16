@@ -1,6 +1,6 @@
 import { Ajv } from 'ajv'
 import { readFile } from 'node:fs/promises'
-import schema from '../schemas/protocol.v1.json' with { type: 'json' }
+import schema from '../schemas/protocol.v2.json' with { type: 'json' }
 
 const ajv = new Ajv({ strict: true, allErrors: true }).addSchema(schema)
 export const models = Object.keys(schema.definitions)
@@ -25,6 +25,19 @@ export function decode({ width, height, rows }) {
   })
 }
 
+function checkRules(rules) {
+  ensure(
+    unique(rules.maps.map((m) => m.size)) &&
+      [rules.rocket, rules.grenade].every(({ minPower, maxPower }) => minPower <= maxPower),
+    'Catalogue incohérent.',
+  )
+}
+
+function checkReport({ kind, changedRows }) {
+  ensure(unique(changedRows), 'Lignes modifiées en double.')
+  if (kind !== 'rocket') ensure(!changedRows.length, 'Seule la roquette peut modifier le terrain.')
+}
+
 function checkState(s) {
   const { players, order, phase, terrain, turn, rules, settings } = s
   ensure(
@@ -32,10 +45,7 @@ function checkState(s) {
     'Ordre des équipes incohérent.',
   )
   ensure(s.host === order[0] && unique(players.map((p) => p.color)), 'Créateur ou couleurs incohérents.')
-  ensure(
-    unique(rules.maps.map((m) => m.size)) && rules.rocket.minPower <= rules.rocket.maxPower,
-    'Catalogue incohérent.',
-  )
+  checkRules(rules)
   ensure((s.result !== null) === (phase === 'finished'), 'Résultat incompatible avec la phase.')
   ensure(
     (s.resolutionUntil !== null) === (phase === 'resolving'),
@@ -66,7 +76,6 @@ function checkState(s) {
         p.hamsters.every((h, i) => h.number === i + 1 && within(h, terrain) && h.hp <= rules.hp),
       'Numéro, position ou PV incohérents.',
     )
-    ensure(p.inventory.rocket <= rules.rocket.stock, 'Stock supérieur au catalogue.')
   }
   const active = players.find((p) => p.seat === turn.seat)
   const hamster = active?.hamsters.find((h) => h.number === turn.hamster)
@@ -89,10 +98,12 @@ function checkState(s) {
 }
 
 export function validate(model, data) {
-  ensure(models.includes(model), 'Modèle inconnu. Consulte les définitions de protocol.v1.json.')
+  ensure(models.includes(model), 'Modèle inconnu. Consulte les définitions de protocol.v2.json.')
   const valid = ajv.getSchema(schema.$id + '#/definitions/' + model)
   if (!valid(data)) throw new Error(model + ' — ' + ajv.errorsText(valid.errors, { separator: ', ' }))
   if (model === 'Terrain') decode(data)
+  if (model === 'Rules') checkRules(data)
+  if (model === 'ActionReport') checkReport(data)
   if (model === 'State') checkState(data)
   if (model === 'GameEvent') {
     const { state, action } = data.data
@@ -105,11 +116,13 @@ export function validate(model, data) {
       'Rapport incompatible avec le type d’événement.',
     )
     checkState(state)
-    if (action)
+    if (action) {
+      checkReport(action)
       ensure(
-        unique(action.changedRows) && action.changedRows.every((y) => y < state.terrain.height),
+        state.terrain && action.changedRows.every((y) => y < state.terrain.height),
         'Lignes modifiées invalides.',
       )
+    }
   }
   return data
 }
@@ -123,6 +136,8 @@ export async function examples() {
     { model: 'State', value: await example('etat') },
     { model: 'GameEvent', value: await example('action') },
     { model: 'FxEvent', value: await example('effet') },
+    { model: 'GameEvent', value: await example('saut') },
+    { model: 'FxEvent', value: await example('effet-saut') },
     ...(await example('echanges')).examples,
     ...(await example('synchronisation')).steps.filter((step) => step.model),
   ]

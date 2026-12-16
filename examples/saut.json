@@ -1,0 +1,289 @@
+{
+  "version": 2,
+  "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "revision": 19,
+  "type": "actionResolved",
+  "data": {
+    "state": {
+      "version": 2,
+      "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "revision": 19,
+      "serverTime": 1700000021000,
+      "gameId": "001234",
+      "phase": "playing",
+      "settings": {
+        "map": "small",
+        "hamsters": 1,
+        "spectators": "public"
+      },
+      "rules": {
+        "palette": ["red", "blue", "green", "white", "black", "yellow", "orange"],
+        "maps": [
+          {
+            "size": "small",
+            "width": 160,
+            "height": 90
+          },
+          {
+            "size": "medium",
+            "width": 240,
+            "height": 135
+          },
+          {
+            "size": "large",
+            "width": 320,
+            "height": 180
+          },
+          {
+            "size": "giant",
+            "width": 480,
+            "height": 270
+          }
+        ],
+        "theme": "Le bureau",
+        "turnMs": 60000,
+        "heartbeatMs": 5000,
+        "absenceMs": 15000,
+        "emptyMs": 600000,
+        "suddenDeathMs": 1800000,
+        "suddenDeathDamage": 5,
+        "width": 7,
+        "height": 8,
+        "hp": 100,
+        "maxSteps": 8,
+        "climb": 3,
+        "fallDamage": 5,
+        "maxWind": 8,
+        "pistol": {
+          "damage": 40,
+          "stock": 10
+        },
+        "rocket": {
+          "stock": null,
+          "damage": 65,
+          "minPower": 10,
+          "maxPower": 100,
+          "radius": 18,
+          "crater": 11
+        },
+        "burrowChance": 30,
+        "defaultWeapon": "rocket",
+        "grenade": {
+          "stock": null,
+          "damage": 55,
+          "minPower": 10,
+          "maxPower": 100,
+          "radius": 15,
+          "bounces": 2
+        },
+        "jumpHeight": 16,
+        "jumpDistance": 16
+      },
+      "host": 1,
+      "players": [
+        {
+          "seat": 1,
+          "name": "Pia",
+          "color": "red",
+          "ready": true,
+          "connected": true,
+          "hamsters": [
+            {
+              "number": 1,
+              "x": 51,
+              "y": 47,
+              "hp": 60
+            }
+          ],
+          "inventory": {
+            "rocket": null,
+            "grenade": null,
+            "pistol": 10
+          }
+        },
+        {
+          "seat": 2,
+          "name": "Ada",
+          "color": "blue",
+          "ready": true,
+          "connected": true,
+          "hamsters": [
+            {
+              "number": 1,
+              "x": 120,
+              "y": 47,
+              "hp": 100
+            }
+          ],
+          "inventory": {
+            "rocket": null,
+            "grenade": null,
+            "pistol": 10
+          }
+        }
+      ],
+      "spectators": 0,
+      "order": [1, 2],
+      "terrain": {
+        "width": 160,
+        "height": 90,
+        "rows": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 29],
+            [52, 108]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 31],
+            [50, 110]
+          ],
+          [
+            [0, 31],
+            [50, 110]
+          ],
+          [
+            [0, 32],
+            [49, 111]
+          ],
+          [
+            [0, 33],
+            [48, 112]
+          ],
+          [
+            [0, 34],
+            [47, 113]
+          ],
+          [
+            [0, 36],
+            [45, 115]
+          ],
+          [
+            [0, 36],
+            [45, 115]
+          ],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]],
+          [[0, 160]]
+        ]
+      },
+      "turn": {
+        "id": 3,
+        "seat": 1,
+        "hamster": 1,
+        "wind": 0,
+        "deadline": 1700000080000,
+        "remainingMs": 59000
+      },
+      "elapsedMs": 7000,
+      "pausedSeat": null,
+      "resolutionUntil": null,
+      "result": null
+    },
+    "action": {
+      "seat": 1,
+      "hamster": 1,
+      "kind": "jump",
+      "from": {
+        "x": 40,
+        "y": 60
+      },
+      "impact": null,
+      "changedRows": [],
+      "falls": [],
+      "damage": []
+    }
+  }
+}

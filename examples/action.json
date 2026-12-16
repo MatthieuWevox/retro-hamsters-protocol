@@ -1,11 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
   "revision": 15,
   "type": "actionResolved",
   "data": {
     "state": {
-      "version": 1,
+      "version": 2,
       "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
       "revision": 15,
       "serverTime": 1700000015000,
@@ -17,15 +17,7 @@
         "spectators": "public"
       },
       "rules": {
-        "palette": [
-          "red",
-          "blue",
-          "green",
-          "white",
-          "black",
-          "yellow",
-          "orange"
-        ],
+        "palette": ["red", "blue", "green", "white", "black", "yellow", "orange"],
         "maps": [
           {
             "size": "small",
@@ -64,16 +56,28 @@
         "maxWind": 8,
         "pistol": {
           "damage": 40,
-          "stock": null
+          "stock": 10
         },
         "rocket": {
-          "stock": 3,
+          "stock": null,
           "damage": 65,
           "minPower": 10,
           "maxPower": 100,
           "radius": 18,
           "crater": 11
-        }
+        },
+        "burrowChance": 30,
+        "defaultWeapon": "rocket",
+        "grenade": {
+          "stock": null,
+          "damage": 55,
+          "minPower": 10,
+          "maxPower": 100,
+          "radius": 15,
+          "bounces": 2
+        },
+        "jumpHeight": 16,
+        "jumpDistance": 16
       },
       "host": 1,
       "players": [
@@ -87,13 +91,14 @@
             {
               "number": 1,
               "x": 40,
-              "y": 47,
-              "hp": 100
+              "y": 60,
+              "hp": 60
             }
           ],
           "inventory": {
-            "pistol": null,
-            "rocket": 2
+            "rocket": null,
+            "grenade": null,
+            "pistol": 10
           }
         },
         {
@@ -111,8 +116,9 @@
             }
           ],
           "inventory": {
-            "pistol": null,
-            "rocket": 3
+            "rocket": null,
+            "grenade": null,
+            "pistol": 10
           }
         }
       ],
@@ -170,19 +176,58 @@
           [],
           [],
           [],
-          [[0, 65], [88, 72]],
-          [[0, 66], [87, 73]],
-          [[0, 66], [87, 73]],
-          [[0, 66], [87, 73]],
-          [[0, 66], [87, 73]],
-          [[0, 67], [86, 74]],
-          [[0, 67], [86, 74]],
-          [[0, 68], [85, 75]],
-          [[0, 69], [84, 76]],
-          [[0, 70], [83, 77]],
-          [[0, 72], [81, 79]],
-          [[0, 76], [77, 83]],
-          [[0, 160]],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 29],
+            [52, 108]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 30],
+            [51, 109]
+          ],
+          [
+            [0, 31],
+            [50, 110]
+          ],
+          [
+            [0, 31],
+            [50, 110]
+          ],
+          [
+            [0, 32],
+            [49, 111]
+          ],
+          [
+            [0, 33],
+            [48, 112]
+          ],
+          [
+            [0, 34],
+            [47, 113]
+          ],
+          [
+            [0, 36],
+            [45, 115]
+          ],
+          [
+            [0, 36],
+            [45, 115]
+          ],
           [[0, 160]],
           [[0, 160]],
           [[0, 160]],
@@ -233,28 +278,22 @@
       "kind": "rocket",
       "from": {
         "x": 40,
-        "y": 47
+        "y": 60
       },
       "impact": {
-        "x": 76,
-        "y": 48
+        "x": 40,
+        "y": 49
       },
-      "changedRows": [
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59
-      ],
+      "changedRows": [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58],
       "falls": [],
-      "damage": []
+      "damage": [
+        {
+          "seat": 1,
+          "hamster": 1,
+          "amount": 40,
+          "cause": "splash"
+        }
+      ]
     }
   }
 }

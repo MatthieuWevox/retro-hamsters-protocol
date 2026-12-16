@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
   "revision": 14,
   "serverTime": 1700000014000,
@@ -11,15 +11,7 @@
     "spectators": "public"
   },
   "rules": {
-    "palette": [
-      "red",
-      "blue",
-      "green",
-      "white",
-      "black",
-      "yellow",
-      "orange"
-    ],
+    "palette": ["red", "blue", "green", "white", "black", "yellow", "orange"],
     "maps": [
       {
         "size": "small",
@@ -58,16 +50,28 @@
     "maxWind": 8,
     "pistol": {
       "damage": 40,
-      "stock": null
+      "stock": 10
     },
     "rocket": {
-      "stock": 3,
+      "stock": null,
       "damage": 65,
       "minPower": 10,
       "maxPower": 100,
       "radius": 18,
       "crater": 11
-    }
+    },
+    "burrowChance": 30,
+    "defaultWeapon": "rocket",
+    "grenade": {
+      "stock": null,
+      "damage": 55,
+      "minPower": 10,
+      "maxPower": 100,
+      "radius": 15,
+      "bounces": 2
+    },
+    "jumpHeight": 16,
+    "jumpDistance": 16
   },
   "host": 1,
   "players": [
@@ -81,13 +85,14 @@
         {
           "number": 1,
           "x": 40,
-          "y": 47,
+          "y": 60,
           "hp": 100
         }
       ],
       "inventory": {
-        "pistol": null,
-        "rocket": 3
+        "rocket": null,
+        "grenade": null,
+        "pistol": 10
       }
     },
     {
@@ -105,8 +110,9 @@
         }
       ],
       "inventory": {
-        "pistol": null,
-        "rocket": 3
+        "rocket": null,
+        "grenade": null,
+        "pistol": 10
       }
     }
   ],
@@ -166,17 +172,50 @@
       [],
       [[0, 160]],
       [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
-      [[0, 160]],
+      [
+        [0, 37],
+        [44, 116]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
+      [
+        [0, 36],
+        [45, 115]
+      ],
       [[0, 160]],
       [[0, 160]],
       [[0, 160]],

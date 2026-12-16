@@ -6,15 +6,15 @@ import { definitions } from './model.mjs'
 const streams = ['GameEvent', 'FxEvent', 'SocialEvent', 'State']
 const schema = {
   $schema: 'http://json-schema.org/draft-07/schema#',
-  $id: 'urn:retro-hamsters:v1',
-  title: 'RetroHamstersV1',
+  $id: 'urn:retro-hamsters:v2',
+  title: 'RetroHamstersV2',
   anyOf: streams.map((key) => ({
     $ref: '#/definitions/' + key,
   })),
   definitions,
 }
 // Forcer l’export des définitions accessibles uniquement par les références OpenAPI.
-// Models associe un nom à son type. RetroHamstersV1 décrit la racine du schéma.
+// Models associe un nom à son type. RetroHamstersV2 décrit la racine du schéma.
 const types = await compile(
   {
     type: 'object',
@@ -28,7 +28,7 @@ const types = await compile(
   'Models',
   {
     bannerComment:
-      '// Généré à partir de protocol.v1.json. Modifier la source du contrat, puis régénérer.\nexport type RetroHamstersV1 = ' +
+      '// Généré à partir de protocol.v2.json. Modifier la source du contrat, puis régénérer.\nexport type RetroHamstersV2 = ' +
       streams.join(' | '),
     unreachableDefinitions: false,
     maxItems: 0,
@@ -36,9 +36,9 @@ const types = await compile(
   },
 )
 for (const [file, contents] of [
-  ['schemas/protocol.v1.json', JSON.stringify(schema, null, 2) + '\n'],
+  ['schemas/protocol.v2.json', JSON.stringify(schema, null, 2) + '\n'],
   ['schemas/contract.ts', types],
-  ['schemas/openapi.v1.json', JSON.stringify(http, null, 2) + '\n'],
+  ['schemas/openapi.v2.json', JSON.stringify(http, null, 2) + '\n'],
 ]) {
   if (process.argv.includes('--check')) {
     if ((await readFile(file, 'utf8')) !== contents)
