@@ -1,7 +1,6 @@
 {
-  "description": "Extraits illustratifs du point de vue de l’adaptateur, hors authentification",
-  "instanceId": "demo-01",
-  "channel": "rh:game:demo-01:events",
+  "description": "Scénario fictif de mise en tampon et de rattrapage. Seuls les objets value circulent.",
+  "channel": "rh:game:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:events",
   "steps": [
     {
       "operation": "subscribed"
@@ -11,30 +10,362 @@
     },
     {
       "operation": "event",
-      "revision": 12,
-      "type": "playerReady",
-      "data": {
-        "seat": 1,
-        "ready": true
+      "model": "GameEvent",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 12,
+        "type": "playerChanged",
+        "data": {
+          "state": {
+            "version": 1,
+            "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+            "revision": 12,
+            "serverTime": 1700000012000,
+            "gameId": "001234",
+            "phase": "lobby",
+            "settings": {
+              "map": "small",
+              "hamsters": 1,
+              "spectators": "public"
+            },
+            "rules": {
+              "palette": [
+                "red",
+                "blue",
+                "green",
+                "white",
+                "black",
+                "yellow",
+                "orange"
+              ],
+              "maps": [
+                {
+                  "size": "small",
+                  "width": 160,
+                  "height": 90
+                },
+                {
+                  "size": "medium",
+                  "width": 240,
+                  "height": 135
+                },
+                {
+                  "size": "large",
+                  "width": 320,
+                  "height": 180
+                },
+                {
+                  "size": "giant",
+                  "width": 480,
+                  "height": 270
+                }
+              ],
+              "theme": "Le bureau",
+              "turnMs": 60000,
+              "heartbeatMs": 5000,
+              "absenceMs": 15000,
+              "emptyMs": 600000,
+              "suddenDeathMs": 1800000,
+              "suddenDeathDamage": 5,
+              "width": 7,
+              "height": 8,
+              "hp": 100,
+              "maxSteps": 8,
+              "climb": 3,
+              "fallDamage": 5,
+              "maxWind": 8,
+              "pistol": {
+                "damage": 40,
+                "stock": null
+              },
+              "rocket": {
+                "stock": 3,
+                "damage": 65,
+                "minPower": 10,
+                "maxPower": 100,
+                "radius": 18,
+                "crater": 11
+              }
+            },
+            "host": 1,
+            "players": [
+              {
+                "seat": 1,
+                "name": "Pia",
+                "color": "red",
+                "ready": true,
+                "connected": true,
+                "hamsters": [],
+                "inventory": {
+                  "pistol": null,
+                  "rocket": 3
+                }
+              },
+              {
+                "seat": 2,
+                "name": "Ada",
+                "color": "blue",
+                "ready": false,
+                "connected": true,
+                "hamsters": [],
+                "inventory": {
+                  "pistol": null,
+                  "rocket": 3
+                }
+              }
+            ],
+            "spectators": 0,
+            "order": [
+              1,
+              2
+            ],
+            "terrain": null,
+            "turn": null,
+            "elapsedMs": 0,
+            "pausedSeat": null,
+            "resolutionUntil": null,
+            "result": null
+          }
+        }
       },
       "expected": "buffer"
     },
     {
       "operation": "event",
-      "revision": 13,
-      "type": "playerReady",
-      "data": {
-        "seat": 2,
-        "ready": true
+      "model": "GameEvent",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 13,
+        "type": "playerChanged",
+        "data": {
+          "state": {
+            "version": 1,
+            "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+            "revision": 13,
+            "serverTime": 1700000013000,
+            "gameId": "001234",
+            "phase": "lobby",
+            "settings": {
+              "map": "small",
+              "hamsters": 1,
+              "spectators": "public"
+            },
+            "rules": {
+              "palette": [
+                "red",
+                "blue",
+                "green",
+                "white",
+                "black",
+                "yellow",
+                "orange"
+              ],
+              "maps": [
+                {
+                  "size": "small",
+                  "width": 160,
+                  "height": 90
+                },
+                {
+                  "size": "medium",
+                  "width": 240,
+                  "height": 135
+                },
+                {
+                  "size": "large",
+                  "width": 320,
+                  "height": 180
+                },
+                {
+                  "size": "giant",
+                  "width": 480,
+                  "height": 270
+                }
+              ],
+              "theme": "Le bureau",
+              "turnMs": 60000,
+              "heartbeatMs": 5000,
+              "absenceMs": 15000,
+              "emptyMs": 600000,
+              "suddenDeathMs": 1800000,
+              "suddenDeathDamage": 5,
+              "width": 7,
+              "height": 8,
+              "hp": 100,
+              "maxSteps": 8,
+              "climb": 3,
+              "fallDamage": 5,
+              "maxWind": 8,
+              "pistol": {
+                "damage": 40,
+                "stock": null
+              },
+              "rocket": {
+                "stock": 3,
+                "damage": 65,
+                "minPower": 10,
+                "maxPower": 100,
+                "radius": 18,
+                "crater": 11
+              }
+            },
+            "host": 1,
+            "players": [
+              {
+                "seat": 1,
+                "name": "Pia",
+                "color": "red",
+                "ready": true,
+                "connected": true,
+                "hamsters": [],
+                "inventory": {
+                  "pistol": null,
+                  "rocket": 3
+                }
+              },
+              {
+                "seat": 2,
+                "name": "Ada",
+                "color": "blue",
+                "ready": true,
+                "connected": true,
+                "hamsters": [],
+                "inventory": {
+                  "pistol": null,
+                  "rocket": 3
+                }
+              }
+            ],
+            "spectators": 0,
+            "order": [
+              1,
+              2
+            ],
+            "terrain": null,
+            "turn": null,
+            "elapsedMs": 0,
+            "pausedSeat": null,
+            "resolutionUntil": null,
+            "result": null
+          }
+        }
       },
       "expected": "buffer"
     },
     {
       "operation": "state",
-      "revision": 12,
-      "readyBySeat": {
-        "1": true,
-        "2": false
+      "model": "State",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 12,
+        "serverTime": 1700000012000,
+        "gameId": "001234",
+        "phase": "lobby",
+        "settings": {
+          "map": "small",
+          "hamsters": 1,
+          "spectators": "public"
+        },
+        "rules": {
+          "palette": [
+            "red",
+            "blue",
+            "green",
+            "white",
+            "black",
+            "yellow",
+            "orange"
+          ],
+          "maps": [
+            {
+              "size": "small",
+              "width": 160,
+              "height": 90
+            },
+            {
+              "size": "medium",
+              "width": 240,
+              "height": 135
+            },
+            {
+              "size": "large",
+              "width": 320,
+              "height": 180
+            },
+            {
+              "size": "giant",
+              "width": 480,
+              "height": 270
+            }
+          ],
+          "theme": "Le bureau",
+          "turnMs": 60000,
+          "heartbeatMs": 5000,
+          "absenceMs": 15000,
+          "emptyMs": 600000,
+          "suddenDeathMs": 1800000,
+          "suddenDeathDamage": 5,
+          "width": 7,
+          "height": 8,
+          "hp": 100,
+          "maxSteps": 8,
+          "climb": 3,
+          "fallDamage": 5,
+          "maxWind": 8,
+          "pistol": {
+            "damage": 40,
+            "stock": null
+          },
+          "rocket": {
+            "stock": 3,
+            "damage": 65,
+            "minPower": 10,
+            "maxPower": 100,
+            "radius": 18,
+            "crater": 11
+          }
+        },
+        "host": 1,
+        "players": [
+          {
+            "seat": 1,
+            "name": "Pia",
+            "color": "red",
+            "ready": true,
+            "connected": true,
+            "hamsters": [],
+            "inventory": {
+              "pistol": null,
+              "rocket": 3
+            }
+          },
+          {
+            "seat": 2,
+            "name": "Ada",
+            "color": "blue",
+            "ready": false,
+            "connected": true,
+            "hamsters": [],
+            "inventory": {
+              "pistol": null,
+              "rocket": 3
+            }
+          }
+        ],
+        "spectators": 0,
+        "order": [
+          1,
+          2
+        ],
+        "terrain": null,
+        "turn": null,
+        "elapsedMs": 0,
+        "pausedSeat": null,
+        "resolutionUntil": null,
+        "result": null
       },
       "expected": {
         "discard": [
@@ -52,11 +383,124 @@
     },
     {
       "operation": "event",
-      "revision": 15,
-      "type": "playerReady",
-      "data": {
-        "seat": 2,
-        "ready": false
+      "model": "GameEvent",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 15,
+        "type": "playerChanged",
+        "data": {
+          "state": {
+            "version": 1,
+            "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+            "revision": 15,
+            "serverTime": 1700000015000,
+            "gameId": "001234",
+            "phase": "lobby",
+            "settings": {
+              "map": "small",
+              "hamsters": 1,
+              "spectators": "public"
+            },
+            "rules": {
+              "palette": [
+                "red",
+                "blue",
+                "green",
+                "white",
+                "black",
+                "yellow",
+                "orange"
+              ],
+              "maps": [
+                {
+                  "size": "small",
+                  "width": 160,
+                  "height": 90
+                },
+                {
+                  "size": "medium",
+                  "width": 240,
+                  "height": 135
+                },
+                {
+                  "size": "large",
+                  "width": 320,
+                  "height": 180
+                },
+                {
+                  "size": "giant",
+                  "width": 480,
+                  "height": 270
+                }
+              ],
+              "theme": "Le bureau",
+              "turnMs": 60000,
+              "heartbeatMs": 5000,
+              "absenceMs": 15000,
+              "emptyMs": 600000,
+              "suddenDeathMs": 1800000,
+              "suddenDeathDamage": 5,
+              "width": 7,
+              "height": 8,
+              "hp": 100,
+              "maxSteps": 8,
+              "climb": 3,
+              "fallDamage": 5,
+              "maxWind": 8,
+              "pistol": {
+                "damage": 40,
+                "stock": null
+              },
+              "rocket": {
+                "stock": 3,
+                "damage": 65,
+                "minPower": 10,
+                "maxPower": 100,
+                "radius": 18,
+                "crater": 11
+              }
+            },
+            "host": 1,
+            "players": [
+              {
+                "seat": 1,
+                "name": "Pia",
+                "color": "red",
+                "ready": false,
+                "connected": true,
+                "hamsters": [],
+                "inventory": {
+                  "pistol": null,
+                  "rocket": 3
+                }
+              },
+              {
+                "seat": 2,
+                "name": "Ada",
+                "color": "blue",
+                "ready": false,
+                "connected": true,
+                "hamsters": [],
+                "inventory": {
+                  "pistol": null,
+                  "rocket": 3
+                }
+              }
+            ],
+            "spectators": 0,
+            "order": [
+              1,
+              2
+            ],
+            "terrain": null,
+            "turn": null,
+            "elapsedMs": 0,
+            "pausedSeat": null,
+            "resolutionUntil": null,
+            "result": null
+          }
+        }
       },
       "expected": {
         "missing": [
@@ -68,10 +512,116 @@
     },
     {
       "operation": "state",
-      "revision": 15,
-      "readyBySeat": {
-        "1": false,
-        "2": false
+      "model": "State",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 15,
+        "serverTime": 1700000015000,
+        "gameId": "001234",
+        "phase": "lobby",
+        "settings": {
+          "map": "small",
+          "hamsters": 1,
+          "spectators": "public"
+        },
+        "rules": {
+          "palette": [
+            "red",
+            "blue",
+            "green",
+            "white",
+            "black",
+            "yellow",
+            "orange"
+          ],
+          "maps": [
+            {
+              "size": "small",
+              "width": 160,
+              "height": 90
+            },
+            {
+              "size": "medium",
+              "width": 240,
+              "height": 135
+            },
+            {
+              "size": "large",
+              "width": 320,
+              "height": 180
+            },
+            {
+              "size": "giant",
+              "width": 480,
+              "height": 270
+            }
+          ],
+          "theme": "Le bureau",
+          "turnMs": 60000,
+          "heartbeatMs": 5000,
+          "absenceMs": 15000,
+          "emptyMs": 600000,
+          "suddenDeathMs": 1800000,
+          "suddenDeathDamage": 5,
+          "width": 7,
+          "height": 8,
+          "hp": 100,
+          "maxSteps": 8,
+          "climb": 3,
+          "fallDamage": 5,
+          "maxWind": 8,
+          "pistol": {
+            "damage": 40,
+            "stock": null
+          },
+          "rocket": {
+            "stock": 3,
+            "damage": 65,
+            "minPower": 10,
+            "maxPower": 100,
+            "radius": 18,
+            "crater": 11
+          }
+        },
+        "host": 1,
+        "players": [
+          {
+            "seat": 1,
+            "name": "Pia",
+            "color": "red",
+            "ready": false,
+            "connected": true,
+            "hamsters": [],
+            "inventory": {
+              "pistol": null,
+              "rocket": 3
+            }
+          },
+          {
+            "seat": 2,
+            "name": "Ada",
+            "color": "blue",
+            "ready": false,
+            "connected": true,
+            "hamsters": [],
+            "inventory": {
+              "pistol": null,
+              "rocket": 3
+            }
+          }
+        ],
+        "spectators": 0,
+        "order": [
+          1,
+          2
+        ],
+        "terrain": null,
+        "turn": null,
+        "elapsedMs": 0,
+        "pausedSeat": null,
+        "resolutionUntil": null,
+        "result": null
       },
       "expected": {
         "discard": [
@@ -81,6 +631,143 @@
         "revision": 15,
         "readyBySeat": {
           "1": false,
+          "2": false
+        }
+      }
+    },
+    {
+      "operation": "heartbeat",
+      "model": "Ack",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 16,
+        "serverTime": 1700000016000
+      },
+      "expected": {
+        "keepRevision": 15,
+        "requestState": true
+      }
+    },
+    {
+      "operation": "state",
+      "model": "State",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 16,
+        "serverTime": 1700000016000,
+        "gameId": "001234",
+        "phase": "lobby",
+        "settings": {
+          "map": "small",
+          "hamsters": 1,
+          "spectators": "public"
+        },
+        "rules": {
+          "palette": [
+            "red",
+            "blue",
+            "green",
+            "white",
+            "black",
+            "yellow",
+            "orange"
+          ],
+          "maps": [
+            {
+              "size": "small",
+              "width": 160,
+              "height": 90
+            },
+            {
+              "size": "medium",
+              "width": 240,
+              "height": 135
+            },
+            {
+              "size": "large",
+              "width": 320,
+              "height": 180
+            },
+            {
+              "size": "giant",
+              "width": 480,
+              "height": 270
+            }
+          ],
+          "theme": "Le bureau",
+          "turnMs": 60000,
+          "heartbeatMs": 5000,
+          "absenceMs": 15000,
+          "emptyMs": 600000,
+          "suddenDeathMs": 1800000,
+          "suddenDeathDamage": 5,
+          "width": 7,
+          "height": 8,
+          "hp": 100,
+          "maxSteps": 8,
+          "climb": 3,
+          "fallDamage": 5,
+          "maxWind": 8,
+          "pistol": {
+            "damage": 40,
+            "stock": null
+          },
+          "rocket": {
+            "stock": 3,
+            "damage": 65,
+            "minPower": 10,
+            "maxPower": 100,
+            "radius": 18,
+            "crater": 11
+          }
+        },
+        "host": 1,
+        "players": [
+          {
+            "seat": 1,
+            "name": "Pia",
+            "color": "red",
+            "ready": true,
+            "connected": true,
+            "hamsters": [],
+            "inventory": {
+              "pistol": null,
+              "rocket": 3
+            }
+          },
+          {
+            "seat": 2,
+            "name": "Ada",
+            "color": "blue",
+            "ready": false,
+            "connected": true,
+            "hamsters": [],
+            "inventory": {
+              "pistol": null,
+              "rocket": 3
+            }
+          }
+        ],
+        "spectators": 0,
+        "order": [
+          1,
+          2
+        ],
+        "terrain": null,
+        "turn": null,
+        "elapsedMs": 0,
+        "pausedSeat": null,
+        "resolutionUntil": null,
+        "result": null
+      },
+      "expected": {
+        "discard": [],
+        "apply": [],
+        "revision": 16,
+        "readyBySeat": {
+          "1": true,
           "2": false
         }
       }

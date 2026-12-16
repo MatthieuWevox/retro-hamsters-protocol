@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "revision": 14,
+  "serverTime": 1700000014000,
+  "gameId": "001234",
+  "phase": "playing",
+  "settings": {
+    "map": "small",
+    "hamsters": 1,
+    "spectators": "public"
+  },
+  "rules": {
+    "palette": [
+      "red",
+      "blue",
+      "green",
+      "white",
+      "black",
+      "yellow",
+      "orange"
+    ],
+    "maps": [
+      {
+        "size": "small",
+        "width": 160,
+        "height": 90
+      },
+      {
+        "size": "medium",
+        "width": 240,
+        "height": 135
+      },
+      {
+        "size": "large",
+        "width": 320,
+        "height": 180
+      },
+      {
+        "size": "giant",
+        "width": 480,
+        "height": 270
+      }
+    ],
+    "theme": "Le bureau",
+    "turnMs": 60000,
+    "heartbeatMs": 5000,
+    "absenceMs": 15000,
+    "emptyMs": 600000,
+    "suddenDeathMs": 1800000,
+    "suddenDeathDamage": 5,
+    "width": 7,
+    "height": 8,
+    "hp": 100,
+    "maxSteps": 8,
+    "climb": 3,
+    "fallDamage": 5,
+    "maxWind": 8,
+    "pistol": {
+      "damage": 40,
+      "stock": null
+    },
+    "rocket": {
+      "stock": 3,
+      "damage": 65,
+      "minPower": 10,
+      "maxPower": 100,
+      "radius": 18,
+      "crater": 11
+    }
+  },
+  "host": 1,
+  "players": [
+    {
+      "seat": 1,
+      "name": "Pia",
+      "color": "red",
+      "ready": true,
+      "connected": true,
+      "hamsters": [
+        {
+          "number": 1,
+          "x": 40,
+          "y": 47,
+          "hp": 100
+        }
+      ],
+      "inventory": {
+        "pistol": null,
+        "rocket": 3
+      }
+    },
+    {
+      "seat": 2,
+      "name": "Ada",
+      "color": "blue",
+      "ready": true,
+      "connected": true,
+      "hamsters": [
+        {
+          "number": 1,
+          "x": 120,
+          "y": 47,
+          "hp": 100
+        }
+      ],
+      "inventory": {
+        "pistol": null,
+        "rocket": 3
+      }
+    }
+  ],
+  "spectators": 0,
+  "order": [1, 2],
+  "terrain": {
+    "width": 160,
+    "height": 90,
+    "rows": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]],
+      [[0, 160]]
+    ]
+  },
+  "turn": {
+    "id": 1,
+    "seat": 1,
+    "hamster": 1,
+    "wind": 0,
+    "deadline": 1700000074000,
+    "remainingMs": 60000
+  },
+  "elapsedMs": 0,
+  "pausedSeat": null,
+  "resolutionUntil": null,
+  "result": null
+}

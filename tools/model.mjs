@@ -92,7 +92,7 @@ export const definitions = {
   Settings: object({ map: ref('MapSize'), hamsters: integer(1, 4), spectators: ref('SpectatorMode') }),
   MapProfile: object({ size: ref('MapSize'), width: integer(1, 480), height: integer(1, 270) }),
   Rules: object({
-    palette: array(ref('Color'), 7, 7),
+    palette: { ...array(ref('Color'), 7, 7), uniqueItems: true },
     maps: array(ref('MapProfile'), 4, 4),
     theme: text(1, 40),
     turnMs: positive,
@@ -101,19 +101,19 @@ export const definitions = {
     emptyMs: positive,
     suddenDeathMs: positive,
     suddenDeathDamage: positive,
-    width: positive,
-    height: positive,
-    hp: positive,
-    maxSteps: positive,
+    width: integer(1, 9),
+    height: integer(2, 24),
+    hp: integer(1, 100),
+    maxSteps: integer(1, 8),
     climb: positive,
     fallDamage: positive,
-    maxWind: positive,
+    maxWind: integer(1, 100),
     pistol: object({ damage: positive, stock: { type: 'null' } }),
     rocket: object({
       damage: positive,
       stock: positive,
-      minPower: positive,
-      maxPower: positive,
+      minPower: integer(10, 100),
+      maxPower: integer(10, 100),
       radius: positive,
       crater: positive,
     }),
@@ -155,10 +155,12 @@ export const definitions = {
   }),
   Empty: object({}),
   Create: object({ name }),
-  Join: object({ name, password, confirmSeat: seat, instanceId: ref('InstanceId') }, [
-    'confirmSeat',
-    'instanceId',
-  ]),
+  Join: {
+    oneOf: [
+      object({ name, password }),
+      object({ name, password, confirmSeat: seat, instanceId: ref('InstanceId') }),
+    ],
+  },
   Spectate: object({ password }, ['password']),
   EditSettings: {
     ...object(
@@ -202,6 +204,17 @@ export const definitions = {
       }),
     ],
   },
+  Access: {
+    oneOf: [
+      object({ ...admission, role: choice('player'), seat, name }),
+      object({
+        ...admission,
+        role: choice('spectator'),
+        seat: { type: 'null' },
+        name: { type: 'null' },
+      }),
+    ],
+  },
   Offer: object({ ...admission, seat, name, confirm: { type: 'boolean', const: true } }),
   PrivateCode: object({ password }),
   Ack: object({ ...base, serverTime: clock }),
@@ -234,8 +247,13 @@ export const definitions = {
       'finished',
     ),
     data: object(
-      { state: ref('State'), action: ref('ActionReport'), attrition: array(ref('Damage'), 16) },
-      ['action', 'attrition'],
+      {
+        state: ref('State'),
+        action: ref('ActionReport'),
+        attrition: array(ref('Damage'), 32),
+        falls: array(ref('Fall'), 16),
+      },
+      ['action', 'attrition', 'falls'],
     ),
   }),
   FxEvent: object({
