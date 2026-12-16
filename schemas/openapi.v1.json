@@ -1,0 +1,813 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Retro Hamsters",
+    "version": "1.0.0",
+    "description": "Transport HTTP de la V1. Les horloges sont exprimées en millisecondes."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "adapter": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Adapter-Token",
+        "description": "Réservé au processus adaptateur."
+      },
+      "session": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Une session par participant."
+      }
+    }
+  },
+  "paths": {
+    "/adapters": {
+      "post": {
+        "operationId": "register",
+        "summary": "Inscrire un adaptateur",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Empty"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 60,
+        "x-rate-limit-group": "register",
+        "responses": {
+          "201": {
+            "description": "Adapter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Adapter"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games": {
+      "post": {
+        "operationId": "create",
+        "summary": "Créer le lobby",
+        "security": [
+          {
+            "adapter": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Create"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 60,
+        "x-rate-limit-group": "create",
+        "responses": {
+          "201": {
+            "description": "Admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/join": {
+      "post": {
+        "operationId": "join",
+        "summary": "Entrer, obtenir une proposition ou la confirmer",
+        "security": [
+          {
+            "adapter": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Join"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 60,
+        "x-rate-limit-group": "join",
+        "responses": {
+          "200": {
+            "description": "Admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Offer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Offer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/spectate": {
+      "post": {
+        "operationId": "spectate",
+        "summary": "Observer en lecture seule",
+        "security": [
+          {
+            "adapter": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Spectate"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 120,
+        "x-rate-limit-group": "spectate",
+        "responses": {
+          "200": {
+            "description": "Admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/settings": {
+      "patch": {
+        "operationId": "settings",
+        "summary": "Régler le lobby en tant que créateur",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/EditSettings"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/me": {
+      "patch": {
+        "operationId": "me",
+        "summary": "Choisir sa couleur ou confirmer sa présence au départ",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/EditPlayer"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/code": {
+      "get": {
+        "operationId": "code",
+        "summary": "Relire le code en tant que créateur du lobby",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "PrivateCode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/PrivateCode"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/start": {
+      "post": {
+        "operationId": "start",
+        "summary": "Démarrer la manche en tant que créateur",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Empty"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/actions": {
+      "post": {
+        "operationId": "actions",
+        "summary": "Agir pendant son tour",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Action"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "ActionAck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/ActionAck"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/social": {
+      "post": {
+        "operationId": "social",
+        "summary": "Envoyer une réaction ou un message entre joueurs",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Social"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/heartbeat": {
+      "post": {
+        "operationId": "heartbeat",
+        "summary": "Confirmer une présence et comparer les révisions",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Empty"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "heartbeat",
+        "responses": {
+          "200": {
+            "description": "Ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/resume": {
+      "post": {
+        "operationId": "resume",
+        "summary": "Reprendre et renouveler sa session",
+        "security": [
+          {
+            "adapter": [],
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Resume"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Admission"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/leave": {
+      "post": {
+        "operationId": "leave",
+        "summary": "Quitter et fermer sa session",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./protocol.v1.json#/definitions/Empty"
+              }
+            }
+          }
+        },
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Ack"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/state": {
+      "get": {
+        "operationId": "state",
+        "summary": "Relire la partie en entier",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "State",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/State"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/access": {
+      "get": {
+        "operationId": "access",
+        "summary": "Vérifier le lien entre session et adaptateur",
+        "security": [
+          {
+            "adapter": [],
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "./protocol.v1.json#/definitions/GameId"
+            }
+          }
+        ],
+        "x-requests-per-minute": 12000,
+        "x-rate-limit-group": "access",
+        "responses": {
+          "200": {
+            "description": "Access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Access"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v1.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

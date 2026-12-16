@@ -1,0 +1,277 @@
+{
+  "description": "Exemples indépendants. Toutes les valeurs sont inventées, y compris les identifiants factices. Seuls les objets value circulent.",
+  "examples": [
+    {
+      "model": "Empty",
+      "value": {}
+    },
+    {
+      "model": "Adapter",
+      "value": {
+        "version": 1,
+        "adapterToken": "FICTIF_ADAPTATEUR_XXXXXXXXXXXXXXXXXXXXXXXXX",
+        "username": "rh_00000000000000000000000000000000",
+        "redisPassword": "FICTIF_REDIS_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      }
+    },
+    {
+      "model": "Create",
+      "value": {
+        "name": "Pia"
+      }
+    },
+    {
+      "model": "Admission",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 1,
+        "gameId": "001234",
+        "role": "player",
+        "seat": 1,
+        "name": "Pia",
+        "token": "FICTIF_PIA_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "password": "0123"
+      }
+    },
+    {
+      "model": "Access",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 1,
+        "gameId": "001234",
+        "role": "player",
+        "seat": 1,
+        "name": "Pia"
+      }
+    },
+    {
+      "model": "PrivateCode",
+      "value": {
+        "password": "0123"
+      }
+    },
+    {
+      "model": "Join",
+      "value": {
+        "name": "Ada",
+        "password": "0123"
+      }
+    },
+    {
+      "model": "Resume",
+      "value": {
+        "resumeId": "FICTIF_REPRISE_XXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "note": "Identifiant privé facultatif, inventé pour cet exemple."
+    },
+    {
+      "model": "Admission",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 2,
+        "gameId": "001234",
+        "role": "player",
+        "seat": 2,
+        "name": "Ada",
+        "token": "FICTIF_ADA_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      }
+    },
+    {
+      "model": "EditSettings",
+      "value": {
+        "map": "small",
+        "hamsters": 1,
+        "spectators": "public"
+      }
+    },
+    {
+      "model": "EditPlayer",
+      "value": {
+        "color": "blue",
+        "ready": true
+      }
+    },
+    {
+      "model": "Ack",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 13,
+        "serverTime": 1700000013000
+      }
+    },
+    {
+      "model": "Spectate",
+      "value": {},
+      "note": "Accès public"
+    },
+    {
+      "model": "Spectate",
+      "value": {
+        "password": "0123"
+      },
+      "note": "Accès privé"
+    },
+    {
+      "model": "Admission",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 5,
+        "gameId": "001234",
+        "role": "spectator",
+        "seat": null,
+        "name": null,
+        "token": "FICTIF_LECTURE_XXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      }
+    },
+    {
+      "model": "Social",
+      "value": {
+        "kind": "chat",
+        "message": "Bonne chance !"
+      }
+    },
+    {
+      "model": "Social",
+      "value": {
+        "kind": "emote",
+        "emote": "hello"
+      }
+    },
+    {
+      "model": "SocialEvent",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 14,
+        "type": "social",
+        "seat": 2,
+        "content": {
+          "kind": "emote",
+          "emote": "hello"
+        }
+      }
+    },
+    {
+      "model": "Action",
+      "value": {
+        "kind": "move",
+        "steps": 2,
+        "direction": "left",
+        "turnId": 1,
+        "commandId": "pia-01"
+      }
+    },
+    {
+      "model": "Action",
+      "value": {
+        "kind": "pass",
+        "turnId": 1,
+        "commandId": "pia-02"
+      }
+    },
+    {
+      "model": "Action",
+      "value": {
+        "kind": "pistol",
+        "direction": "left",
+        "angle": 5,
+        "turnId": 1,
+        "commandId": "pia-03"
+      }
+    },
+    {
+      "model": "Action",
+      "value": {
+        "kind": "rocket",
+        "direction": "right",
+        "angle": 0,
+        "power": 65,
+        "turnId": 1,
+        "commandId": "pia-04"
+      }
+    },
+    {
+      "model": "ActionAck",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 15,
+        "serverTime": 1700000015000,
+        "commandId": "pia-04",
+        "turnId": 1
+      }
+    },
+    {
+      "model": "Problem",
+      "value": {
+        "version": 1,
+        "error": {
+          "code": "NOT_YOUR_TURN",
+          "message": "Ce n’est pas ton tour."
+        }
+      }
+    },
+    {
+      "model": "Join",
+      "value": {
+        "name": "Sam",
+        "password": "0123"
+      },
+      "note": "Une place est libre"
+    },
+    {
+      "model": "Offer",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 19,
+        "gameId": "001234",
+        "seat": 1,
+        "name": "Pia",
+        "confirm": true
+      }
+    },
+    {
+      "model": "Join",
+      "value": {
+        "name": "Sam",
+        "password": "0123",
+        "confirmSeat": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+      },
+      "note": "Confirmation explicite après affichage du pseudo"
+    },
+    {
+      "model": "Admission",
+      "value": {
+        "version": 1,
+        "instanceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "revision": 20,
+        "gameId": "001234",
+        "seat": 1,
+        "role": "player",
+        "name": "Pia",
+        "token": "FICTIF_REMPLACEMENT_XXXXXXXXXXXXXXXXXXXXXXX"
+      }
+    },
+    {
+      "model": "Result",
+      "value": {
+        "kind": "winner",
+        "seat": 2,
+        "name": "Ada"
+      }
+    },
+    {
+      "model": "Result",
+      "value": {
+        "kind": "draw"
+      }
+    }
+  ]
+}
