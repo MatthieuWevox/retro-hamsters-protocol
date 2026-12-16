@@ -42,6 +42,7 @@
           }
         },
         "x-requests-per-minute": 60,
+        "x-rate-limit-group": "register",
         "responses": {
           "201": {
             "description": "Adapter",
@@ -86,6 +87,7 @@
           }
         },
         "x-requests-per-minute": 60,
+        "x-rate-limit-group": "create",
         "responses": {
           "201": {
             "description": "Admission",
@@ -140,6 +142,7 @@
           }
         },
         "x-requests-per-minute": 60,
+        "x-rate-limit-group": "join",
         "responses": {
           "200": {
             "description": "Admission",
@@ -204,6 +207,7 @@
           }
         },
         "x-requests-per-minute": 120,
+        "x-rate-limit-group": "spectate",
         "responses": {
           "200": {
             "description": "Admission",
@@ -258,6 +262,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "Ack",
@@ -312,6 +317,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "Ack",
@@ -356,6 +362,7 @@
           }
         ],
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "PrivateCode",
@@ -410,6 +417,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "Ack",
@@ -464,6 +472,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "ActionAck",
@@ -518,6 +527,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "Ack",
@@ -572,6 +582,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "heartbeat",
         "responses": {
           "200": {
             "description": "Ack",
@@ -627,6 +638,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "Admission",
@@ -681,6 +693,7 @@
           }
         },
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "Ack",
@@ -725,6 +738,7 @@
           }
         ],
         "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
         "responses": {
           "200": {
             "description": "State",
@@ -769,7 +783,8 @@
             }
           }
         ],
-        "x-requests-per-minute": 2400,
+        "x-requests-per-minute": 12000,
+        "x-rate-limit-group": "access",
         "responses": {
           "200": {
             "description": "Access",

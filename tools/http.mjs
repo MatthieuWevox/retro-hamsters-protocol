@@ -84,6 +84,7 @@ const operations = [
     ['session'],
     'Empty',
     { 200: 'Ack' },
+    2400,
   ],
   [
     'resume',
@@ -120,6 +121,7 @@ const operations = [
     ['adapter', 'session'],
     null,
     { 200: 'Access' },
+    12000,
   ],
 ]
 const schema = (name) => ({ $ref: './protocol.v1.json#/definitions/' + name })
@@ -145,7 +147,7 @@ export const http = {
   },
   paths: {},
 }
-for (const [operationId, method, path, summary, auth, input, success, rate = 2400] of operations) {
+for (const [operationId, method, path, summary, auth, input, success, rate] of operations) {
   const responses = {}
   for (const [code, model] of Object.entries(success))
     responses[code] = { description: model, content: content(model) }
@@ -162,7 +164,8 @@ for (const [operationId, method, path, summary, auth, input, success, rate = 240
         ? { parameters: [{ name: 'id', in: 'path', required: true, schema: schema('GameId') }] }
         : {}),
       ...(input ? { requestBody: { required: true, content: content(input) } } : {}),
-      'x-requests-per-minute': rate,
+      'x-requests-per-minute': rate ?? 2400,
+      'x-rate-limit-group': rate === undefined ? 'common' : operationId,
       responses,
     },
   }

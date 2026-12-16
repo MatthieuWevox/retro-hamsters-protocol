@@ -209,7 +209,19 @@ Le corps d’un refus est un `Problem`, par exemple `{"version":1,"error":{"code
 | 429 | `RATE_LIMITED` ou `BUSY`. Ralentir et respecter `Retry-After` lorsqu’il existe. |
 | 500, 503 | `INTERNAL` ou `UNAVAILABLE`. Vérifier la disponibilité puis l’état avant toute nouvelle intention. |
 
-Les plafonds par adresse source et par minute sont de 60 inscriptions, 60 créations, 60 demandes `join`, 120 demandes `spectate` et 2 400 requêtes pour les routes courantes réunies. Une session joueur peut envoyer un message social par seconde. Le service accueille jusqu’à 500 parties, 512 adaptateurs et 128 observateurs par partie. Ces plafonds protègent le réseau local. Ils ne constituent pas une mesure de capacité simultanée garantie.
+Les plafonds s’appliquent par adresse source et par minute. Les machines d’une même passerelle partagent donc leurs compteurs. OpenAPI précise les groupes et leurs limites dans `x-rate-limit-group` et `x-requests-per-minute`.
+
+| Compteur indépendant | Requêtes par minute |
+|---|---:|
+| Inscription d’un adaptateur | 60 |
+| Création d’une partie | 60 |
+| `join` | 60 |
+| `spectate` | 120 |
+| `access` | 12 000 |
+| `heartbeat` | 2 400 |
+| Autres routes réunies | 2 400 |
+
+Une session joueur peut envoyer un message social par seconde. Le service accueille jusqu’à 500 parties, 512 adaptateurs et 128 observateurs par partie. Ces plafonds protègent le réseau local. Ils ne constituent pas une mesure de capacité simultanée garantie.
 
 ## Compatibilité
 
