@@ -55,7 +55,7 @@ Les routes ont le préfixe `/api/v1`. Dans le tableau, `G` signifie `/games/{id}
 | `POST G/actions` | S joueur actif | `Action` | 200 `ActionAck` |
 | `POST G/social` | S joueur avant la fin | `Social` | 200 `Ack` |
 | `POST G/heartbeat` | S | `Empty` | 200 `Ack` |
-| `POST G/resume` | A + S | `Empty` | 200 `Admission` avec nouveau jeton |
+| `POST G/resume` | A + S | `Resume` | 200 `Admission` avec nouveau jeton |
 | `POST G/leave` | S | `Empty` | 200 `Ack` |
 | `GET G/state` | S | — | 200 `State` |
 | `GET G/access` | A + S du même adaptateur | — | 200 `Access` |
@@ -78,6 +78,7 @@ Le public rejoint avec `{}` sur `spectate`. En mode `private`, fournir `password
 - Après `absenceMs` (15 000 ms), l’absence produit un départ en lobby ou pour un spectateur. Pour un joueur en manche, `connected` devient faux. La pause intervient quand cette place doit jouer. Une résolution commencée va jusqu’au bout. Si un tour expire exactement au même instant que le constat d’absence, il est déjà consommé.
 - En `paused`, conserver `turn.id`, `turn.hamster`, `turn.remainingMs`, `pausedSeat` et `elapsedMs`. Le délai de 15 secondes avant détection se décompte normalement. La pause ne retire aucun PV et n’a pas de limite de deux minutes.
 - Avec le jeton encore légitime, utiliser `resume`. L’ancienne valeur cesse de fonctionner. L’adaptateur peut changer. Installer l’admission reçue, se réabonner et recharger l’état. Le serveur ne change pas la place et conserve les commandes déjà traitées.
+- `Resume` accepte `{}`. Pour résister à une réponse perdue, générer au préalable un `resumeId` privé de 32 octets aléatoires encodé en base64url sans remplissage. Envoyer cet unique champ dans le corps et conserver sa valeur jusqu’à réception. Seule la répétition exacte avec le même ancien jeton, le même `resumeId` et le même adaptateur peut récupérer la réponse déjà émise, sans nouvelle révision. Cette possibilité prend fin au premier battement confirmé du nouveau jeton, au départ, à la rotation suivante ou dès le constat d’absence. L’ancien jeton reste immédiatement interdit sur toutes les autres opérations. Un nouvel essai de reprise ultérieur exige une nouvelle valeur.
 - Sans le jeton, envoyer un `join` ordinaire avec le code et son pseudo. Une place absente encore vivante donne une réponse 202. La place qui attend a priorité. Afficher « Tu reprendras la place de Pia » avec le nom de `Offer`. Une fois la proposition confirmée, refaire `join` avec les mêmes champs, `confirmSeat` égal à `Offer.seat` et `instanceId` égal à `Offer.instanceId`. Les [exemples](../examples/echanges.json) illustrent les deux requêtes. La proposition ne réserve rien. Une seule confirmation ou reprise gagne la course, les autres obtiennent un refus. Le remplaçant hérite du nom de la place et reçoit un nouveau jeton.
 - Si tous les joueurs d’une manche sont absents, elle disparaît après `emptyMs` (600 000 ms), spectateurs compris. Un redémarrage du service efface toutes les parties et sessions. Fermer les flux, revenir à l’accueil avec une explication et réinscrire l’adaptateur si nécessaire.
 

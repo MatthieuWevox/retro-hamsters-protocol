@@ -621,7 +621,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./protocol.v1.json#/definitions/Empty"
+                "$ref": "./protocol.v1.json#/definitions/Resume"
               }
             }
           }

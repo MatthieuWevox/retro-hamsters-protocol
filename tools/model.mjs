@@ -154,6 +154,7 @@ export const definitions = {
     result: maybe(ref('Result')),
   }),
   Empty: object({}),
+  Resume: object({ resumeId: ref('Token') }, ['resumeId']),
   Create: object({ name }),
   Join: {
     oneOf: [

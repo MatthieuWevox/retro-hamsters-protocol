@@ -60,6 +60,13 @@
       }
     },
     {
+      "model": "Resume",
+      "value": {
+        "resumeId": "FICTIF_REPRISE_XXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "note": "Identifiant privé facultatif, inventé pour cet exemple."
+    },
+    {
       "model": "Admission",
       "value": {
         "version": 1,

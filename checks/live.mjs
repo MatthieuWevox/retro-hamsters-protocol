@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Redis } from 'ioredis'
@@ -81,7 +82,13 @@ test('Échanges HTTP et Redis conformes aux modèles V1', { timeout: 30000 }, as
   assert.equal(refusal.error.code, 'FORBIDDEN')
   const guest = await send('join', null, { password, name: 'Ada' })
   await send('me', host, { ready: true })
-  const player = await send('resume', guest)
+  const request = { resumeId: randomBytes(32).toString('base64url') }
+  const player = await send('resume', guest, request)
+  const retry = await send('resume', guest, request)
+  assert(retry.token === player.token && retry.revision === player.revision)
+  sessions.delete(retry)
+  await send('heartbeat', player)
+  await send('resume', guest, request, 401)
   await send('me', player, { ready: true })
   await send('start', host)
   const before = await send('state', viewer)

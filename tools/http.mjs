@@ -91,7 +91,7 @@ const operations = [
     '/games/{id}/resume',
     'Reprendre et renouveler sa session',
     ['adapter', 'session'],
-    'Empty',
+    'Resume',
     { 200: 'Admission' },
   ],
   [
