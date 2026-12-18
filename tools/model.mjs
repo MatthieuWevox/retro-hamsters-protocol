@@ -101,6 +101,20 @@ export const definitions = {
   }),
   Settings: object({ map: ref('MapSize'), hamsters: integer(1, 4), spectators: ref('SpectatorMode') }),
   MapProfile: object({ size: ref('MapSize'), width: integer(1, 480), height: integer(1, 270) }),
+  Wave: object({
+    waveRadius: integer(0, 32),
+    push: integer(0, 24),
+    lift: integer(0, 12),
+  }),
+  Physics: object({
+    version,
+    fallHeights: { type: 'integer', const: 4 },
+    waveMs: integer(1, 200),
+    rocket: ref('Wave'),
+    grenade: ref('Wave'),
+    fuseMs: integer(500, 6000),
+    pistol: object({ recoil: integer(0, 8) }),
+  }),
   Rules: object({
     palette: { ...array(ref('Color'), 7, 7), uniqueItems: true },
     maps: array(ref('MapProfile'), 4, 4),

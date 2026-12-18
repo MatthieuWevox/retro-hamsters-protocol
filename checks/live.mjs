@@ -52,6 +52,7 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     visited.add(operationId)
     return data
   }
+  const physics = await send('physics', null)
   adapter = await send('register', null, {}, 201)
   const host = await send('create', null, { name: 'Pia' }, 201)
   game = host.gameId
@@ -114,7 +115,13 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     const ack = await send('actions', session, action)
     assert.deepEqual(await send('actions', session, action), ack)
     let after = await send('state', viewer)
-    for (let i = 0; i < 80 && after.phase === 'resolving'; i++) {
+    if (input.kind === 'grenade') {
+      assert.equal(after.phase, 'resolving')
+      assert.equal(after.revision, ack.revision)
+      assert.deepEqual(after.players, before.players)
+      assert.equal(after.resolutionUntil, ack.serverTime + physics.fuseMs + 580)
+    }
+    for (let i = 0; i < 160 && after.phase === 'resolving'; i++) {
       await delay(50)
       after = await send('state', viewer)
     }
@@ -126,6 +133,10 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     const team = after.players.find((p) => p.seat === session.seat)
     assert.deepEqual(team.inventory, { ...stock, pistol: input.kind === 'pistol' ? 9 : 10 })
     reports.set(ack.revision, { kind: input.kind, terrain: after.terrain })
+    if (input.kind === 'grenade') {
+      assert.equal(after.revision, ack.revision + 2)
+      reports.set(ack.revision + 1, { kind: input.kind, terrain: after.terrain, blast: true })
+    }
     return team.hamsters[0]
   }
 
@@ -153,13 +164,14 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     instanceId: offer.instanceId,
   })
   assert.equal(replacement.name, offer.name)
-  await play(replacement, { kind: 'grenade', power: 100, angle: 75, direction: 'right' })
+  await play(replacement, { kind: 'grenade', power: 10, angle: -90, direction: 'right' })
   const landed = await play(host, { kind: 'jump', direction })
   assert.notEqual(landed.x, start.x)
   if (covered) assert(landed.y < start.y, 'Le hamster doit remonter du terrier.')
   await play(host, { kind: 'pistol', angle: 90, direction: 'left' })
   const end = await send('heartbeat', replacement)
-  for (let i = 0; i < 40 && messages.length < end.revision - host.revision + reports.size + 1; i++)
+  const flights = [...reports.values()].filter((r) => !r.blast).length
+  for (let i = 0; i < 40 && messages.length < end.revision - host.revision + flights + 1; i++)
     await delay(50)
   let latest = host.revision
   const seen = new Set()
@@ -173,6 +185,8 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     if (event.type === 'trajectory') {
       const report = reports.get(event.revision)
       assert(report, 'Effet sans action associée')
+      assert(!report.blast)
+      if (report.kind === 'grenade') assert.equal(event.durationMs, physics.fuseMs)
       if (report.kind === 'jump') {
         assert.equal(event.durationMs, 500)
         assert.deepEqual(event.points.at(-1), { x: landed.x, y: landed.y })
@@ -182,6 +196,11 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
       const { action, state } = event.data
       const report = reports.get(event.revision)
       assert.equal(action.kind, report.kind)
+      if (action.kind === 'grenade') {
+        assert.equal(state.phase, 'resolving')
+        assert.equal(Boolean(action.impact), !!report.blast)
+        assert.equal(action.damage.length, report.blast ? 1 : 0)
+      }
       if (covered && action.kind === 'rocket') assert.deepEqual(action.damage, [])
       assert.deepEqual(state.terrain, report.terrain)
       actions.push(action.kind)

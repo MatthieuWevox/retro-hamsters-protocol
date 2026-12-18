@@ -1,12 +1,13 @@
 # Protocole V2 pour les adaptateurs
 
-**Édition 2.0.0.** Le test [de conformité](../checks/live.mjs) compare les quinze opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
+**Édition 2.1.0.** Le test [de conformité](../checks/live.mjs) compare les seize opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
 
 - [Migrer depuis la V1](#compatibilité)
 - [Première connexion](#première-connexion)
 - [Opérations HTTP](#opérations-http)
 - [Vie d’une partie](#vie-dune-partie)
 - [État et commandes](#état-et-commandes)
+- [Souffle, recul et minuterie](#souffle-recul-et-minuterie)
 - [Sauts et terriers](#sauts-et-terriers)
 - [Terrain](#terrain)
 - [Redis et révisions](#redis-et-révisions)
@@ -45,6 +46,7 @@ Les routes ont le préfixe `/api/v2`. Dans le tableau, `G` signifie `/games/{id}
 
 | Méthode et route | Autorisation | Corps | Succès |
 |---|---|---|---|
+| `GET /physics` | Sans jeton | — | 200 [`Physics`](../examples/physique.json) |
 | `POST /adapters` | Réseau de jeu | `Empty` | 201 `Adapter` |
 | `POST /games` | A | `Create` | 201 `Admission` avec code |
 | `POST G/join` | A et code | `Join` | 200 `Admission` ou 202 `Offer` |
@@ -93,7 +95,7 @@ Les dates `serverTime`, `deadline` et `resolutionUntil` sont des entiers en mill
 |---|---|
 | `lobby` | `turn`, `terrain` et `result` valent `null`. Paramètres et confirmations sont ouverts. |
 | `playing` | `turn` indique `id`, `seat`, `hamster`, `wind`, `deadline` et `remainingMs`. Seule la place concernée peut agir. Afficher les secondes arrondies au supérieur, au minimum zéro. |
-| `resolving` | Entrées fermées. Les effets sont déjà intégrés à l’état. Le serveur fixe `resolutionUntil`, puis décide du tour ou du résultat. |
+| `resolving` | Entrées fermées. L’état intègre les effets déjà survenus. Une grenade peut encore exploser. Le serveur fixe `resolutionUntil`, puis décide du tour ou du résultat. |
 | `paused` | `pausedSeat` indique la place attendue. Afficher le temps restant figé. |
 | `finished` | `result.kind` vaut `winner` avec `seat` et `name`, ou `draw`. Afficher le résultat du serveur à tous, sans réactiver les commandes. |
 
@@ -117,9 +119,9 @@ Chaque `Action` contient `turnId` (l’entier `turn.id` courant), `commandId` (d
 |---|---|---|
 | `move` | `direction` et `steps` de 1 à `rules.maxSteps` (8 au maximum) | Déplacement partiel possible. Le tour continue si le personnage survit. |
 | `jump` | `direction` | Saut vers la gauche ou la droite. Le tour continue si le personnage survit. |
-| `rocket` | `direction`, `angle` et `power` | Le vent intervient. Peut ouvrir un cratère. Fin des entrées. |
-| `grenade` | `direction`, `angle` et `power` | Rebondit sur le terrain. Le vent est sans effet et le sol reste intact. Fin des entrées. |
-| `pistol` | `direction` et `angle` | Ligne droite sans vent. 40 PV sur contact direct. Fin des entrées. |
+| `rocket` | `direction`, `angle` et `power` | Vent, explosion au contact, souffle et cratère. Fin des entrées. |
+| `grenade` | `direction`, `angle` et `power` | Rebondit, roule puis explose à la fin de la mèche. Sans vent ni cratère. Fin des entrées. |
+| `pistol` | `direction` et `angle` | Ligne droite sans vent. 40 PV et recul de la cible sur contact direct. Fin des entrées. |
 | `pass` | Aucun | Rend la main après résolution. |
 
 Toutes les valeurs numériques demandées sont entières. `left` pointe à gauche et `right` à droite. L’angle en degrés est relatif à l’horizontale du côté choisi. Zéro est horizontal, +90 vers le haut et −90 vers le bas. Le centre de départ est `(x, y − floor(rules.height / 2))`. Le vent est un indice signé en unités de jeu, de −8 vers la gauche à +8 vers la droite par défaut. Zéro signifie calme. La puissance en points de jeu est comprise entre 10 et 100. Utiliser les bornes `minPower` et `maxPower` de l’objet choisi dans `rules`.
@@ -133,6 +135,25 @@ Toutes les valeurs numériques demandées sont entières. `left` pointe à gauch
 Pour `rocket` et `grenade`, les autres personnages dans le rayon d’effet, alliés et tireur compris, perdent `ceil(damage × (1 − distance / radius))` PV selon la distance entre leur centre et l’impact. Seule la roquette retire les cellules solides à distance inférieure ou égale à `rules.rocket.crater`. La limite de rebonds `rules.grenade.bounces` est comprise entre 0 et 10. Le serveur transmet les conséquences finales. L’adaptateur peut ignorer toutes les trajectoires.
 
 L’accusé et l’événement peuvent arriver dans les deux ordres. Pour un même jeton logique et une même commande admise au contrôle métier, le même contenu restitue l’accusé ou le refus sans nouvelle mutation. Réutiliser cet identifiant avec un contenu différent produit `COMMAND_CONFLICT`. Une erreur de syntaxe ou d’authentification précède ce contrôle. Un refus ne ferme pas le tour. En cas de doute après coupure, relire l’état et le tour avant toute décision, sans rejouer automatiquement l’intention.
+
+### Souffle, recul et minuterie
+
+Depuis la **2.1**, une lecture facultative de `GET /api/v2/physics` renvoie les [réglages du serveur](../examples/physique.json). Les commandes, `State.rules`, les messages Redis et la valeur `version: 2` gardent leur format. Un terminal V2 peut ignorer cette route. Toujours appliquer chaque nouvel état, même si plusieurs événements décrivent le même tir.
+
+| Arme | Rayon du souffle (`waveRadius`) | Poussée maximale (`push`) | Élévation maximale (`lift`) |
+|---|---:|---:|---:|
+| Roquette | 14 | 10 | 5 |
+| Grenade | 11 | 7 | 3 |
+
+Ces valeurs sont en cellules. Le souffle se propage en `waveMs` (180 ms). La poussée s’atténue linéairement jusqu’au bord et dépend de la direction depuis le centre de l’explosion. Un rayon nul désactive le souffle de cette arme. Les rayons de dégâts et de creusement sont indépendants. Une balle fait reculer uniquement sa cible dans le sens du tir, jusqu’à `pistol.recoil` (3 cellules à l’horizontale). Un obstacle ou un autre hamster peut limiter ce mouvement. Une projection peut provoquer une chute. Dessiner le mouvement entre la position du dernier état et celle du nouvel état, ou jusqu’à `falls[].from` avant la chute.
+
+**Séquence d’une grenade restée sur la carte**
+
+1. L’accusé désigne la révision du lancer. À cette révision, `actionResolved` donne `kind: "grenade"`, `impact: null`, des listes de dégâts et de chutes vides et la phase `resolving`. La trajectoire facultative commence au lancer. Ses points sont régulièrement espacés dans le temps, position répétée au repos. Son `durationMs` vaut `fuseMs` (3 000 ms par défaut). Le compte à rebours finit à `state.serverTime + durationMs` de ce premier événement.
+2. La grenade peut rebondir sur un hamster, rouler et s’arrêter. À l’échéance, le serveur publie **un second** `actionResolved` de type `grenade`, avec la même origine, l’impact effectif, les pertes et les nouvelles positions. Aucun second tir, accusé ni effet de trajectoire. Le contact direct est évalué à cet instant. Des événements de présence peuvent séparer les deux révisions.
+3. Les commandes restent fermées jusqu’à la décision du serveur, 580 ms après l’explosion. `resolutionUntil` désigne la fin de la résolution complète. Attendre le nouvel état avant de rendre la main.
+
+Si la grenade sort de la carte, le vol s’arrête sans explosion. Pour une roquette ou une balle, le premier rapport contient déjà les conséquences du tir. Un terminal qui se reconnecte pendant une résolution relit `state` et peut afficher simplement « Résolution » jusqu’au tour ou au résultat suivant. Ne jamais fabriquer de dégâts à l’expiration d’un compteur local.
 
 ### Sauts et terriers
 
@@ -151,7 +172,7 @@ Les [exemples de commandes](../examples/echanges.json) et les messages suivants 
 | 16 à 18 | Ada passe puis la main revient à Pia. Les messages intermédiaires sont omis dans cette illustration. Sur le réseau, un saut de révision exige une [resynchronisation](#resynchronisation). |
 | 19 | [Le saut](../examples/saut.json) ramène le hamster à la surface, aux coordonnées `(47, 43)`. Le tour reste ouvert. [Les points du saut](../examples/effet-saut.json) suivent ses pieds. |
 
-Une variante du premier tour figure dans [les échanges fictifs](../examples/echanges.json) sous le modèle `ActionReport`. L’explosion contre la paroi latérale coûte 47 PV au même hamster (`cause` vaut `splash`). Le rapport précise aussi sa chute de trois cellules dans le cratère. Cette variante est indépendante des révisions 14 à 19.
+Une variante du premier tour figure dans [les échanges fictifs](../examples/echanges.json) sous le modèle `ActionReport`. L’explosion contre la paroi latérale coûte 47 PV au même hamster (`cause` vaut `splash`). Le souffle le décale de 40 à 39 sur l’axe horizontal avant une chute de deux cellules dans le cratère. Cette variante est indépendante des révisions 14 à 19.
 
 La commande de saut n’accepte que les trois champs communs et la direction.
 
@@ -166,7 +187,7 @@ Les profils `small`, `medium`, `large` et `giant` mesurent respectivement 160 ×
 - Origine en haut à gauche, `x` vers la droite et `y` vers le bas. Les indices entiers vont de zéro à la dimension moins un. Pour centrer un point dans un rectangle de pixels, projeter `(x + 0,5, y + 0,5)` puis arrondir au pixel le plus proche.
 - Le point d’un personnage est au milieu de ses pieds, dernière ligne occupée incluse. Avec le profil de 7 × 8, il occupe `x − 3` à `x + 3` et `y − 7` à `y`, bornes comprises. La vie initiale est de 100 PV.
 - Un pas avance d’une cellule. Le volume entier doit être libre de sol et de personnages vivants. Le moteur peut monter jusqu’à `climb` (3) cellules si le passage vertical et la destination sont libres. Il s’arrête au premier obstacle infranchissable ou après une chute. Une marche sans avancée donne `BLOCKED`.
-- La première cellule solide ou le premier personnage vivant sous le volume sert d’appui. Après disparition d’un appui, les chutes se résolvent du bas vers le haut. Jusqu’à 8 cellules de descente, aucun dégât. Ensuite, 5 PV pour chaque tranche complète de 4 cellules supplémentaires. Par exemple, 11 cellules ne coûtent rien, 12 coûtent 5 PV et 16 coûtent 10 PV. La sortie par le bas élimine le personnage.
+- La première cellule solide ou le premier personnage vivant sous le volume sert d’appui. Après disparition d’un appui, les chutes se résolvent du bas vers le haut. Le seuil inclusif est de `fallHeights × rules.height`, soit 4 × 8 = 32 cellules. La première perte est `rules.fallDamage` (5 PV), puis autant par demi-hauteur supplémentaire complète. Une descente de 31 cellules ne coûte rien, 32 à 35 coûtent 5 PV et 36 coûtent 10 PV. Mesurer la descente verticale nette des pieds sans compter le sommet du saut ou de la projection. La sortie par le bas élimine le personnage.
 
 ### Reconstruction ligne par ligne
 
@@ -218,7 +239,7 @@ Chaque objet porte `version: 2`, `instanceId` et `revision`. La première révis
 
 Au début d’un tour, y compris en cas de pause ou de fin, `data.attrition` peut décrire le retrait collectif et ses conséquences, `data.falls` les chutes associées. Chaque `Damage` donne le nombre de PV effectivement perdus et la cause (`hit`, `splash`, `fall`, `void` ou `suddenDeath`). Une chute vers `null` signifie une sortie.
 
-Un [effet](../examples/effet.json) de type `trajectory` donne `points` et `durationMs`. L’associer à la même révision que l’action et l’ignorer si la vue est déjà plus récente. Quand `data.action.kind` vaut `jump`, les points représentent les **pieds** du hamster pendant le saut (500 ms par défaut). Pour un tir, ils représentent le projectile, rebonds inclus. Si l’effet manque, dessiner directement l’état reçu.
+Un [effet](../examples/effet.json) de type `trajectory` donne `points` et `durationMs`. L’associer à la même révision que l’action et l’ignorer si la vue est déjà plus récente. Quand `data.action.kind` vaut `jump`, les points représentent les **pieds** du hamster pendant le saut (500 ms par défaut). Pour un tir, ils représentent le projectile, rebonds inclus. La détonation différée de la grenade n’a pas de trajectoire associée. Si l’effet manque, dessiner directement l’état reçu.
 
 Le message `social` donne `seat` et `content`. Une émote vaut `hello`, `wow`, `gg` ou `oops`. Le texte comporte de 1 à 120 points de code, sans contrôles ni caractères de formatage. L’afficher comme texte brut.
 
@@ -279,7 +300,7 @@ Le contrat V2 est incompatible avec la V1. La [documentation V1](https://github.
 
 ### Migrer un adaptateur V1
 
-1. Installer ensemble [OpenAPI](../schemas/openapi.v2.json), [JSON Schema](../schemas/protocol.v2.json) et, en TypeScript, [les types](../schemas/contract.ts) avec la racine `RetroHamstersV2`. Les quinze opérations HTTP utilisent désormais `/api/v2`.
+1. Installer ensemble [OpenAPI](../schemas/openapi.v2.json), [JSON Schema](../schemas/protocol.v2.json) et, en TypeScript, [les types](../schemas/contract.ts) avec la racine `RetroHamstersV2`. Les seize opérations HTTP utilisent désormais `/api/v2`.
 2. Réinscrire l’adaptateur sur le service V2. Refuser toute enveloppe dont `version` diffère de `2`. Les trois noms de canaux Redis, les rôles, la reprise et la synchronisation sont inchangés. Séparer les caches par version et par instance.
 3. Inverser le traitement des stocks du pistolet et du lance-roquettes. Ajouter la grenade illimitée et sélectionner `rules.defaultWeapon` par défaut. Seule une valeur numérique de zéro rend une arme indisponible.
 4. Prendre en charge `jump` et `grenade` dans les commandes et les rapports. Utiliser les paramètres de saut, le nombre de rebonds et les limites de puissance du catalogue. Reconstruire tous les segments du terrain pour préserver les cavités fermées.
