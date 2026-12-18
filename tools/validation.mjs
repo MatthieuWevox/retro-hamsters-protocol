@@ -33,9 +33,13 @@ function checkRules(rules) {
   )
 }
 
-function checkReport({ kind, changedRows }) {
+function checkReport({ kind, impact, changedRows }) {
   ensure(unique(changedRows), 'Lignes modifiées en double.')
-  if (kind !== 'rocket') ensure(!changedRows.length, 'Seule la roquette peut modifier le terrain.')
+  if (changedRows.length)
+    ensure(
+      impact && (kind === 'rocket' || kind === 'grenade'),
+      'Le terrain ne change que lors d’une explosion.',
+    )
 }
 
 function checkState(s) {

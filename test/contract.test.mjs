@@ -107,13 +107,24 @@ test('Une explosion proche de la paroi blesse encore le hamster du terrier', asy
   ])
   assert.equal(close.falls[0].from.x, close.from.x - 1)
   assert.equal(close.falls[0].to.y - close.from.y, 2)
+})
+
+test('Seule la détonation de la grenade peut modifier les lignes du terrain', async () => {
+  const { examples: messages } = await example('echanges')
   const [launch, blast] = messages
     .filter((m) => m.model === 'ActionReport' && m.value.kind === 'grenade')
     .map((m) => m.value)
   assert.deepEqual(launch.from, blast.from)
   assert.equal(launch.impact, null)
   assert.deepEqual(launch.damage, [])
+  assert.deepEqual(launch.changedRows, [])
   assert(blast.impact && blast.damage[0].cause === 'splash')
+  assert.deepEqual(blast.changedRows, [45, 46, 47, 48, 49, 50, 51, 52, 53])
+  validate('ActionReport', blast)
+  validate('ActionReport', { ...blast, changedRows: [] })
+  assert.throws(() => validate('ActionReport', { ...launch, changedRows: [45] }))
+  assert.throws(() => validate('ActionReport', { ...blast, kind: 'pistol' }))
+  assert.throws(() => validate('ActionReport', { ...blast, changedRows: [45, 45] }))
 })
 
 test('V2 stricte, inventaire, puissance, saut et bornes du catalogue', async () => {

@@ -1,6 +1,6 @@
 # Protocole V2 pour les adaptateurs
 
-**Édition 2.1.1.** Le test [de conformité](../checks/live.mjs) compare les seize opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
+**Édition 2.2.0.** Le test [de conformité](../checks/live.mjs) compare les seize opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
 
 - [Migrer depuis la V1](#compatibilité)
 - [Première connexion](#première-connexion)
@@ -120,7 +120,7 @@ Chaque `Action` contient `turnId` (l’entier `turn.id` courant), `commandId` (d
 | `move` | `direction` et `steps` de 1 à `rules.maxSteps` (8 au maximum) | Déplacement partiel possible. Le tour continue si le personnage survit. |
 | `jump` | `direction` | Saut vers la gauche ou la droite. Le tour continue si le personnage survit. |
 | `rocket` | `direction`, `angle` et `power` | Vent, explosion au contact, souffle et cratère. Fin des entrées. |
-| `grenade` | `direction`, `angle` et `power` | Rebondit, roule puis explose à la fin de la mèche. Sans vent ni cratère. Fin des entrées. |
+| `grenade` | `direction`, `angle` et `power` | Ignore le vent, rebondit, roule puis creuse le terrain en explosant à la fin de la mèche. Fin des entrées. |
 | `pistol` | `direction` et `angle` | Ligne droite sans vent. 40 PV et recul de la cible sur contact direct. Fin des entrées. |
 | `pass` | Aucun | Rend la main après résolution. |
 
@@ -129,10 +129,10 @@ Toutes les valeurs numériques demandées sont entières. `left` pointe à gauch
 | Réglage initial dans `rules` | Stock de départ | Contact direct | Rayon d’effet | Rayon du cratère | Rebonds |
 |---|---|---|---|---|---|
 | `rocket` | `null` | 65 PV | 18 cellules | 11 cellules | — |
-| `grenade` | `null` | 55 PV | 15 cellules | — | 2 au maximum |
+| `grenade` | `null` | 55 PV | 15 cellules | 9 cellules | 2 au maximum |
 | `pistol` | 10 | 40 PV | — | — | — |
 
-Pour `rocket` et `grenade`, les autres personnages dans le rayon d’effet, alliés et tireur compris, perdent `ceil(damage × (1 − distance / radius))` PV selon la distance entre leur centre et l’impact. Seule la roquette retire les cellules solides à distance inférieure ou égale à `rules.rocket.crater`. La limite de rebonds `rules.grenade.bounces` est comprise entre 0 et 10. Le serveur transmet les conséquences finales. L’adaptateur peut ignorer toutes les trajectoires.
+Pour `rocket` et `grenade`, les autres personnages dans le rayon d’effet, alliés et tireur compris, perdent `ceil(damage × (1 − distance / radius))` PV selon la distance entre leur centre et l’impact. Chaque explosion retire les cellules solides à une distance euclidienne du point de détonation inférieure ou égale au rayon du cratère. La roquette utilise `rules.rocket.crater`. La grenade utilise un rayon fixe de 9 cellules. La limite de rebonds `rules.grenade.bounces` est comprise entre 0 et 10. Le serveur transmet les conséquences finales. L’adaptateur peut ignorer toutes les trajectoires.
 
 L’accusé et l’événement peuvent arriver dans les deux ordres. Pour un même jeton logique et une même commande admise au contrôle métier, le même contenu restitue l’accusé ou le refus sans nouvelle mutation. Réutiliser cet identifiant avec un contenu différent produit `COMMAND_CONFLICT`. Une erreur de syntaxe ou d’authentification précède ce contrôle. Un refus ne ferme pas le tour. En cas de doute après coupure, relire l’état et le tour avant toute décision, sans rejouer automatiquement l’intention.
 
@@ -149,11 +149,11 @@ Ces valeurs sont en cellules. La révision 2.1.1 ramène le rayon du souffle de 
 
 **Séquence d’une grenade restée sur la carte**
 
-1. L’accusé désigne la révision du lancer. À cette révision, `actionResolved` donne `kind: "grenade"`, `impact: null`, des listes de dégâts et de chutes vides et la phase `resolving`. La trajectoire facultative commence au lancer. Ses points sont régulièrement espacés dans le temps, position répétée au repos. Son `durationMs` vaut `fuseMs` (3 000 ms par défaut). Le compte à rebours finit à `state.serverTime + durationMs` de ce premier événement.
-2. La grenade peut rebondir sur un hamster, rouler et s’arrêter. À l’échéance, le serveur publie **un second** `actionResolved` de type `grenade`, avec la même origine, l’impact effectif, les pertes et les nouvelles positions. Aucun second tir, accusé ni effet de trajectoire. Le contact direct est évalué à cet instant. Des événements de présence peuvent séparer les deux révisions.
+1. L’accusé désigne la révision du lancer. À cette révision, `actionResolved` donne `kind: "grenade"`, `impact: null`, `changedRows: []`, le terrain intact, des listes de dégâts et de chutes vides et la phase `resolving`. La trajectoire facultative commence au lancer. Ses points sont régulièrement espacés dans le temps, position répétée au repos. Son `durationMs` vaut `fuseMs` (3 000 ms par défaut). Le compte à rebours finit à `state.serverTime + durationMs` de ce premier événement.
+2. La grenade peut rebondir sur un hamster, rouler et s’arrêter. À l’échéance, le serveur publie **un second** `actionResolved` de type `grenade`, avec la même origine, l’impact effectif, les lignes creusées, les chutes, les pertes et les nouvelles positions. Le terrain est creusé avant les déplacements dus au souffle et les chutes. Aucun second tir, accusé ni effet de trajectoire. Le contact direct est évalué à cet instant. Des événements de présence peuvent séparer les deux révisions.
 3. Les commandes restent fermées jusqu’à la décision du serveur, 580 ms après l’explosion. `resolutionUntil` désigne la fin de la résolution complète. Attendre le nouvel état avant de rendre la main.
 
-Si la grenade sort de la carte, le vol s’arrête sans explosion. Pour une roquette ou une balle, le premier rapport contient déjà les conséquences du tir. Un terminal qui se reconnecte pendant une résolution relit `state` et peut afficher simplement « Résolution » jusqu’au tour ou au résultat suivant. Ne jamais fabriquer de dégâts à l’expiration d’un compteur local.
+Si la grenade sort de la carte, le vol s’arrête sans explosion ni cratère. Pour une roquette ou une balle, le premier rapport contient déjà les conséquences du tir. Un terminal qui se reconnecte pendant une résolution relit `state` et peut afficher simplement « Résolution » jusqu’au tour ou au résultat suivant. Ne jamais fabriquer de dégâts à l’expiration d’un compteur local.
 
 ### Sauts et terriers
 
@@ -297,6 +297,10 @@ Une session joueur peut envoyer un message social par seconde. Le service accuei
 ## Compatibilité
 
 Le contrat V2 est incompatible avec la V1. La [documentation V1](https://github.com/MatthieuWevox/retro-hamsters-protocol/blob/3b7eb7d6e0fa06e668637fc60e07f4b854fc2e4b/docs/PROTOCOLE-V1.md) et les [schémas V1](https://github.com/MatthieuWevox/retro-hamsters-protocol/tree/3b7eb7d6e0fa06e668637fc60e07f4b854fc2e4b/schemas) restent consultables à la révision `3b7eb7d`.
+
+### Passer de 2.1 à 2.2
+
+Les objets JSON, les routes et les canaux restent identiques. Un adaptateur qui redessine le terrain de chaque état peut continuer tel quel. Si le code filtre les changements de terrain sur `kind === "rocket"`, lire désormais `data.action.changedRows` pour les deux explosifs. Mettre à jour aussi les validateurs qui refusaient les lignes modifiées pour une grenade. Seul un rapport avec un impact peut indiquer des lignes modifiées. La liste reste vide si l’explosion ne touche aucune cellule solide.
 
 ### Migrer un adaptateur V1
 

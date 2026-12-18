@@ -284,14 +284,14 @@
     },
     {
       "model": "ActionReport",
-      "note": "Même lancer, à la détonation. La cible voisine en (78, 44) reçoit des dégâts de proximité.",
+      "note": "À la détonation, la grenade creuse les lignes 45 à 53 du sol plat. La cible voisine en (78, 44) reçoit des dégâts de proximité.",
       "value": {
         "seat": 1,
         "hamster": 1,
         "kind": "grenade",
         "from": { "x": 32, "y": 44 },
         "impact": { "x": 71, "y": 44 },
-        "changedRows": [],
+        "changedRows": [45, 46, 47, 48, 49, 50, 51, 52, 53],
         "damage": [{ "seat": 2, "hamster": 1, "cause": "splash", "amount": 26 }],
         "falls": []
       }

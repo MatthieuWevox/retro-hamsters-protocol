@@ -131,7 +131,7 @@ export const http = {
   openapi: '3.1.0',
   info: {
     title: 'Retro Hamsters',
-    version: '2.1.1',
+    version: '2.2.0',
     description: 'Transport HTTP de la V2. Les horloges sont exprimées en millisecondes.',
   },
   servers: [{ url: '/api/v2' }],
