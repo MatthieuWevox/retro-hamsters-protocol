@@ -119,6 +119,7 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
       assert.equal(after.phase, 'resolving')
       assert.equal(after.revision, ack.revision)
       assert.deepEqual(after.players, before.players)
+      assert.deepEqual(after.terrain, before.terrain)
       assert.equal(after.resolutionUntil, ack.serverTime + physics.fuseMs + 580)
     }
     for (let i = 0; i < 160 && after.phase === 'resolving'; i++) {
@@ -128,15 +129,19 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
     assert.equal(after.phase, 'playing')
     assert.equal(after.turn.id, turnId + (input.kind === 'jump' ? 0 : 1))
     if (input.kind === 'jump') assert.equal(after.turn.deadline, before.turn.deadline)
-    if (input.kind === 'rocket') assert.notDeepEqual(after.terrain, before.terrain)
+    if (input.kind === 'rocket' || input.kind === 'grenade')
+      assert.notDeepEqual(after.terrain, before.terrain)
     else assert.deepEqual(after.terrain, before.terrain)
     const team = after.players.find((p) => p.seat === session.seat)
     assert.deepEqual(team.inventory, { ...stock, pistol: input.kind === 'pistol' ? 9 : 10 })
-    reports.set(ack.revision, { kind: input.kind, terrain: after.terrain })
+    const oldRows = decode(before.terrain)
+    const changedRows = decode(after.terrain).flatMap((row, y) => (row === oldRows[y] ? [] : [y]))
+    const result = { kind: input.kind, terrain: after.terrain, changedRows }
     if (input.kind === 'grenade') {
       assert.equal(after.revision, ack.revision + 2)
-      reports.set(ack.revision + 1, { kind: input.kind, terrain: after.terrain, blast: true })
-    }
+      reports.set(ack.revision, { kind: input.kind, terrain: before.terrain, changedRows: [] })
+      reports.set(ack.revision + 1, { ...result, blast: true })
+    } else reports.set(ack.revision, result)
     return team.hamsters[0]
   }
 
@@ -196,6 +201,7 @@ test('Échanges HTTP et Redis conformes aux modèles V2', { timeout: 30000 }, as
       const { action, state } = event.data
       const report = reports.get(event.revision)
       assert.equal(action.kind, report.kind)
+      assert.deepEqual(action.changedRows, report.changedRows)
       if (action.kind === 'grenade') {
         assert.equal(state.phase, 'resolving')
         assert.equal(Boolean(action.impact), !!report.blast)
