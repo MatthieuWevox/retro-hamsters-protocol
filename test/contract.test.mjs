@@ -294,6 +294,8 @@ test('projection fictive sur 40 colonnes et 24 lignes après déformation du ter
 
 test('paramètres bornés, souffle désactivable, seuil de chute commun', async () => {
   const physics = await example('physique')
+  assert.equal(physics.rocket.waveRadius, 9)
+  assert.equal(physics.grenade.waveRadius, 11)
   validate('Physics', { ...physics, rocket: { ...physics.rocket, waveRadius: 0 } })
   for (const change of [
     { fallHeights: 3 },

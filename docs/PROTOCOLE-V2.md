@@ -1,6 +1,6 @@
 # Protocole V2 pour les adaptateurs
 
-**Édition 2.1.0.** Le test [de conformité](../checks/live.mjs) compare les seize opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
+**Édition 2.1.1.** Le test [de conformité](../checks/live.mjs) compare les seize opérations HTTP et les trois canaux Redis avec les [schémas](../schemas/protocol.v2.json). Les objets du [jeu d’exemples](../examples/echanges.json) sont fictifs.
 
 - [Migrer depuis la V1](#compatibilité)
 - [Première connexion](#première-connexion)
@@ -142,10 +142,10 @@ Depuis la **2.1**, une lecture facultative de `GET /api/v2/physics` renvoie les 
 
 | Arme | Rayon du souffle (`waveRadius`) | Poussée maximale (`push`) | Élévation maximale (`lift`) |
 |---|---:|---:|---:|
-| Roquette | 14 | 10 | 5 |
+| Roquette | 9 | 10 | 5 |
 | Grenade | 11 | 7 | 3 |
 
-Ces valeurs sont en cellules. Le souffle se propage en `waveMs` (180 ms). La poussée s’atténue linéairement jusqu’au bord et dépend de la direction depuis le centre de l’explosion. Un rayon nul désactive le souffle de cette arme. Les rayons de dégâts et de creusement sont indépendants. Une balle fait reculer uniquement sa cible dans le sens du tir, jusqu’à `pistol.recoil` (3 cellules à l’horizontale). Un obstacle ou un autre hamster peut limiter ce mouvement. Une projection peut provoquer une chute. Dessiner le mouvement entre la position du dernier état et celle du nouvel état, ou jusqu’à `falls[].from` avant la chute.
+Ces valeurs sont en cellules. La révision 2.1.1 ramène le rayon du souffle de la roquette de 14 à 9 cellules par défaut. Les rayons des dégâts (18) et du cratère (11) restent inchangés. Le souffle se propage en `waveMs` (180 ms). La poussée s’atténue linéairement jusqu’au bord et dépend de la direction depuis le centre de l’explosion. Un rayon nul désactive le souffle de cette arme. Les rayons de dégâts et de creusement sont indépendants. Une balle fait reculer uniquement sa cible dans le sens du tir, jusqu’à `pistol.recoil` (3 cellules à l’horizontale). Un obstacle ou un autre hamster peut limiter ce mouvement. Une projection peut provoquer une chute. Dessiner le mouvement entre la position du dernier état et celle du nouvel état, ou jusqu’à `falls[].from` avant la chute.
 
 **Séquence d’une grenade restée sur la carte**
 
