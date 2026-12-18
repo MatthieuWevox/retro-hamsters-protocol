@@ -4,10 +4,10 @@ import SwaggerParser from '@apidevtools/swagger-parser'
 import { decode, example, examples, validate, models } from '../tools/validation.mjs'
 import { http } from '../tools/http.mjs'
 
-test('OpenAPI 3.1, quinze opérations et références locales résolues', async () => {
+test('OpenAPI 3.1, seize opérations et références locales résolues', async () => {
   const parsed = await SwaggerParser.validate('schemas/openapi.v2.json')
   assert.equal(parsed.servers[0].url, '/api/v2')
-  assert.equal(Object.keys(parsed.paths).length, 15)
+  assert.equal(Object.keys(parsed.paths).length, 16)
   const covered = new Set((await examples()).map((e) => e.model))
   for (const methods of Object.values(http.paths)) {
     for (const op of Object.values(methods)) {
@@ -105,7 +105,15 @@ test('Une explosion proche de la paroi blesse encore le hamster du terrier', asy
   assert.deepEqual(close.damage, [
     { seat: close.seat, hamster: close.hamster, amount: 47, cause: 'splash' },
   ])
-  assert.equal(close.falls[0].to.y - close.from.y, 3)
+  assert.equal(close.falls[0].from.x, close.from.x - 1)
+  assert.equal(close.falls[0].to.y - close.from.y, 2)
+  const [launch, blast] = messages
+    .filter((m) => m.model === 'ActionReport' && m.value.kind === 'grenade')
+    .map((m) => m.value)
+  assert.deepEqual(launch.from, blast.from)
+  assert.equal(launch.impact, null)
+  assert.deepEqual(launch.damage, [])
+  assert(blast.impact && blast.damage[0].cause === 'splash')
 })
 
 test('V2 stricte, inventaire, puissance, saut et bornes du catalogue', async () => {
@@ -282,4 +290,18 @@ test('projection fictive sur 40 colonnes et 24 lignes après déformation du ter
   second.x = before.players[0].hamsters[0].x + 1
   second.y = before.players[0].hamsters[0].y
   assert.match(screen(before).split('\n').slice(4, 19).join(''), /@/)
+})
+
+test('paramètres bornés, souffle désactivable, seuil de chute commun', async () => {
+  const physics = await example('physique')
+  validate('Physics', { ...physics, rocket: { ...physics.rocket, waveRadius: 0 } })
+  for (const change of [
+    { fallHeights: 3 },
+    { pistol: { recoil: 9 } },
+    { fuseMs: 6001 },
+    { fuseMs: 0 },
+    { grenade: { ...physics.grenade, push: -1 } },
+  ]) {
+    assert.throws(() => validate('Physics', { ...physics, ...change }))
+  }
 })

@@ -1,8 +1,10 @@
-# Retro Hamsters · Protocole 2.0
+# Retro Hamsters · Protocole 2.1
 
 Un adaptateur relie un ou plusieurs terminaux à une partie. Il envoie les intentions par HTTP, lit les changements sur Redis et garde un état local pour chaque partie. Un écran monochrome peut jouer sans afficher une seule animation.
 
 **Tu as déjà un adaptateur V1 ?** Consulte la [migration vers la V2](docs/PROTOCOLE-V2.md#compatibilité) avant de le connecter. Les inventaires, les règles et les actions changent. La V2 utilise `/api/v2` et garde les noms des canaux Redis.
+
+**Nouveauté 2.1** — La grenade en jeu produit deux rapports, un au lancer et un à la détonation. Appliquer chaque révision reçue. Le [guide de physique](docs/PROTOCOLE-V2.md#souffle-recul-et-minuterie) explique la mèche, le souffle, le recul et les chutes. La lecture de [`GET /api/v2/physics`](examples/physique.json) est facultative.
 
 ## Construire son premier adaptateur
 
@@ -49,7 +51,7 @@ Le plateau projeté peut masquer de petites cavités. Les commandes et les posit
 
 ## Comparer à un service de recette
 
-Sur un réseau de confiance, avec un service V2 disponible, `npm run test:live` crée une partie temporaire, s’abonne aux trois canaux et compare les échanges et les plafonds annoncés aux modèles des quinze routes. Le test vérifie les trois armes, la déformation du terrain, le saut, les changements de tour, la reprise et le refus d’une action en lecture seule. Le test ferme les sessions sans enregistrer leurs valeurs privées et indique si le premier hamster a commencé dans un terrier ou en surface. La manche vide disparaît suivant le délai normal.
+Sur un réseau de confiance, avec un service V2 disponible, `npm run test:live` crée une partie temporaire, s’abonne aux trois canaux et compare les échanges et les plafonds annoncés aux modèles des seize routes. Le test vérifie les trois armes, la déformation du terrain, le saut, les changements de tour, la reprise et le refus d’une action en lecture seule. Le test ferme les sessions sans enregistrer leurs valeurs privées et indique si le premier hamster a commencé dans un terrier ou en surface. La manche vide disparaît suivant le délai normal.
 
 ```sh
 API_URL=http://127.0.0.1:3100 REDIS_HOST=127.0.0.1 REDIS_PORT=6379 npm run test:live

@@ -248,12 +248,12 @@
             "seat": 1,
             "hamster": 1,
             "from": {
-              "x": 40,
+              "x": 39,
               "y": 57
             },
             "to": {
-              "x": 40,
-              "y": 60
+              "x": 39,
+              "y": 59
             }
           }
         ],
@@ -267,6 +267,34 @@
         ]
       },
       "note": "Variante indépendante au premier tour. La roquette touche la paroi latérale du terrier et l’explosion blesse le hamster de Pia."
+    },
+    {
+      "model": "ActionReport",
+      "note": "Lancer indépendant sur terrain plat, mèche de trois secondes.",
+      "value": {
+        "seat": 1,
+        "hamster": 1,
+        "kind": "grenade",
+        "from": { "x": 32, "y": 44 },
+        "impact": null,
+        "changedRows": [],
+        "damage": [],
+        "falls": []
+      }
+    },
+    {
+      "model": "ActionReport",
+      "note": "Même lancer, à la détonation. La cible voisine en (78, 44) reçoit des dégâts de proximité.",
+      "value": {
+        "seat": 1,
+        "hamster": 1,
+        "kind": "grenade",
+        "from": { "x": 32, "y": 44 },
+        "impact": { "x": 71, "y": 44 },
+        "changedRows": [],
+        "damage": [{ "seat": 2, "hamster": 1, "cause": "splash", "amount": 26 }],
+        "falls": []
+      }
     },
     {
       "model": "Problem",

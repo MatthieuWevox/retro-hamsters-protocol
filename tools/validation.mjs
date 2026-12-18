@@ -133,6 +133,7 @@ export async function example(name) {
 
 export async function examples() {
   const examples = [
+    { model: 'Physics', value: await example('physique') },
     { model: 'State', value: await example('etat') },
     { model: 'GameEvent', value: await example('action') },
     { model: 'FxEvent', value: await example('effet') },

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Retro Hamsters",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "description": "Transport HTTP de la V2. Les horloges sont exprimées en millisecondes."
   },
   "servers": [
@@ -26,6 +26,37 @@
     }
   },
   "paths": {
+    "/physics": {
+      "get": {
+        "operationId": "physics",
+        "summary": "Lire les réglages physiques",
+        "security": [],
+        "x-requests-per-minute": 2400,
+        "x-rate-limit-group": "common",
+        "responses": {
+          "200": {
+            "description": "Physics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v2.json#/definitions/Physics"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Requête refusée ou erreur du service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./protocol.v2.json#/definitions/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/adapters": {
       "post": {
         "operationId": "register",

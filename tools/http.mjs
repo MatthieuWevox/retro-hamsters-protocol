@@ -1,5 +1,6 @@
 // Ce tableau pilote aussi la vérification des échanges réels, sans copier de structures JSON.
 const operations = [
+  ['physics', 'GET', '/physics', 'Lire les réglages physiques', [], null, { 200: 'Physics' }],
   ['register', 'POST', '/adapters', 'Inscrire un adaptateur', [], 'Empty', { 201: 'Adapter' }, 60],
   ['create', 'POST', '/games', 'Créer le lobby', ['adapter'], 'Create', { 201: 'Admission' }, 60],
   [
@@ -130,7 +131,7 @@ export const http = {
   openapi: '3.1.0',
   info: {
     title: 'Retro Hamsters',
-    version: '2.0.0',
+    version: '2.1.0',
     description: 'Transport HTTP de la V2. Les horloges sont exprimées en millisecondes.',
   },
   servers: [{ url: '/api/v2' }],
